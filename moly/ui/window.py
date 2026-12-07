@@ -526,7 +526,8 @@ class MainWindow(Adw.ApplicationWindow):
             desc.append(ntr("{n} mis en quarantaine automatiquement", "{n} mis en quarantaine automatiquement",
                             entry["isolated"]).format(n=entry["isolated"]))
         if state == "failed" and entry.get("message"):
-            desc.append(entry["message"])
+            from ..app import failure_text
+            desc.append(failure_text(entry["message"]))
         self.results_desc.set_label(shown(" · ".join(desc)))
         for t in threats:
             row = ThreatRow(self, t.get("path", ""), t.get("name", ""))

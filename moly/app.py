@@ -30,6 +30,13 @@ def scan_options():
                    big=settings["scan_big"], recursive=settings["scan_recursive"])
 
 
+def failure_text(message: str) -> str:
+    """Message d'échec d'une analyse, en clair."""
+    return {"nodb": tr("Pas encore de base de signatures : « Mettre à jour maintenant », ou patientez quelques "
+                       "minutes après l'installation de ClamAV"),
+            "noclamscan": tr("ClamAV n'est pas installé")}.get(message, message)
+
+
 def scheduled_folders() -> list[str]:
     folders = [f for f in settings["schedule_folders"] if isinstance(f, str) and f]
     return folders or [os.path.expanduser("~")]
@@ -132,7 +139,7 @@ class MolyApp(Adw.Application):
     def notify_result(self, r, isolated: int = 0):
         n = len(r.threats)
         if r.state == "failed":
-            title, body = tr("L'analyse a échoué"), r.message
+            title, body = tr("L'analyse a échoué"), failure_text(r.message)
         elif n:
             title = ntr("{n} menace trouvée", "{n} menaces trouvées", n).format(n=n)
             body = (ntr("{n} fichier mis en quarantaine", "{n} fichiers mis en quarantaine", isolated)

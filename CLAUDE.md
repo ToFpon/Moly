@@ -80,8 +80,26 @@ Bac à sable : `apt install clamav clamav-daemon` ; freshclam ne joint pas datab
 Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png
 [--dark] [--size=LxH] [--page=home|results|quarantine|history] [--prefs=PAGE]`.
 
+## Publication (comme Éos)
+
+Paquet, commande et module : `moly` (nom libre chez Debian sid et Ubuntu noble, vérifié le 07/12/2026). PPA
+`ppa:nourpon/moly` (À CRÉER par Tof sur Launchpad avant le premier envoi) : `tools/ppa.sh` chez Tof (noble puis
+resolute, garde-fou « à » en fin de ligne du changelog, puis le site par `tools/site.sh`, dossier Moly des pages perso
+Free). Nouvelle version : version dans `moly/__init__.py`, `debian/moly.1`, `<release>` de la fiche AppStream, entrée
+de `debian/changelog` (« X~noble1 », date RÉELLE — `date -R`), commit « Version X » sur main :
+`.github/workflows/release-deb.yml` publie le .deb. Depends : clamav (+ python3-gi, GTK, libadwaita) ; Recommends :
+clamav-freshclam, pkexec. Site : `site/index.html` (anglais, tons « moly » : vert profond, fleur blanche, cœur doré ;
+Odysseus bleu, Ithaca violet, Nausicaa orange, Calypso turquoise, Télémaque vert, Sirène corail, Argos doré, Éos
+aurore, Phémios bronze) ; version dans la pastille et l'accroche ; aucune ligne de plus de 512 caractères. Captures :
+`site/img/` en anglais, sombre sauf light.png (dark, light, results `--page=results`, quarantine, settings
+`--prefs=scan --size=700x560`, schedule `--prefs=schedule --schedule --size=700x700`) ; README `docs/captures/` en
+français (accueil, sombre, resultat, quarantaine, reglages, programmee). Préférences : 700 px de large (à 620, les
+onglets français étaient tronqués). Paquet vérifié ici : dpkg-buildpackage, lintian sans remarque, appstreamcli
+validate (note pédante), desktop-file-validate.
+
 ## Feuille de route
 
-1. EN COURS (0.1.0) : moteur, fenêtre, préférences, programmation, traductions, paquet, site.
+1. FAIT (0.1.0, à essayer chez Tof puis à publier sur « on publie ») : moteur, fenêtre, préférences, programmation,
+   traductions en / de (158 textes), paquet, site, README.
 2. Idées : « Analyser avec Moly » dans le clic droit d'Odysseus ; clamdscan --fdpass si clamav-daemon tourne
    (pas de 15 s de chargement à chaque analyse).

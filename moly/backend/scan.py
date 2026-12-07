@@ -226,7 +226,11 @@ class Scan:
             r.state = "done"            # erreurs sur quelques fichiers (droits…) : l'analyse a eu lieu
         else:
             r.state = "failed"
-            r.message = _clam_error(stderr) or f"clamscan {code}"
+            if "No supported database files" in stderr or "Can't open file or directory" in stderr \
+                    and "database" in stderr.lower():
+                r.message = "nodb"            # base jamais téléchargée (freshclam pas encore passé)
+            else:
+                r.message = _clam_error(stderr) or f"clamscan {code}"
         self._finish()
 
     def _finish(self):

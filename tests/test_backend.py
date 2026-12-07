@@ -84,6 +84,11 @@ class ScanTest(unittest.TestCase):
         self.assertTrue(s.wait(20))
         self.assertEqual(s.result.state, "cancelled")
 
+    def test_no_database(self):
+        os.environ["MOLY_CLAM_DB"] = tempfile.mkdtemp(dir=TMP)          # dossier de base vide
+        s = run([self.f["clean"]])
+        self.assertEqual((s.result.state, s.result.message), ("failed", "nodb"))
+
     def test_options(self):
         a = scan.arguments(scan.Options(pua=False, heuristic=False, hidden=False, big=False, recursive=False))
         self.assertIn("--detect-pua=no", a)

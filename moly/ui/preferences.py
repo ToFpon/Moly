@@ -38,7 +38,7 @@ def _switch(title: str, key: str, subtitle: str = "") -> Adw.SwitchRow:
 
 class PreferencesWindow(Adw.PreferencesWindow):
     def __init__(self, parent=None):
-        super().__init__(title=tr("Préférences"), search_enabled=False, default_width=620, default_height=640,
+        super().__init__(title=tr("Préférences"), search_enabled=False, default_width=700, default_height=640,
                          transient_for=parent)
         self.add(self._general())
         self.add(self._scan())

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moly — a simple virus scanner for GNOME</title>
+<meta name="description" content="Moly scans files and folders with ClamAV, shows the state of the virus database, puts threats in quarantine and runs scheduled scans, in a native GTK4 window. A plain Debian package.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1411;
+    --surface:#111d19;
+    --surface-2:#182822;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#eef7f2;
+    --text-dim:rgba(238,247,242,.64);
+    --text-faint:rgba(238,247,242,.40);
+    --teal:#7fd8b0;
+    --teal-bright:#e9fff5;
+    --teal-deep:#2f8f6c;
+    --sea:#1a5fb4;
+    --green:#b8f0d4;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  ::selection{background:var(--teal);color:#0b2219}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(14px);background:rgba(11,20,17,.75);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:600;font-size:1.05rem}
+  .brand img{width:30px;height:30px}
+  .nav-links{display:flex;gap:26px;font-size:.92rem}
+  .nav-links a{color:var(--text-dim);transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .get-pill{font-family:var(--mono);font-size:.74rem;color:var(--green);border:1px solid rgba(184,240,212,.35);background:rgba(184,240,212,.08);padding:6px 14px;border-radius:999px;white-space:nowrap}
+  @media (max-width:720px){.nav-links{display:none}}
+
+  header.hero{padding:150px 0 70px;text-align:center;background:
+      radial-gradient(900px 420px at 50% -10%,rgba(127,216,176,.22),transparent 70%),
+      linear-gradient(180deg,#10201a,var(--bg) 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.78rem;color:var(--teal-bright);border:1px solid rgba(184,240,212,.3);background:rgba(127,216,176,.08);padding:6px 14px;border-radius:999px;margin-bottom:28px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.03;letter-spacing:-.03em;margin-bottom:22px}
+  h1 .accent{background:linear-gradient(120deg,var(--teal-bright),var(--teal) 55%,#f6d365);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(1.05rem,2vw,1.24rem);color:var(--text-dim);max-width:700px;margin:0 auto 36px}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+  .btn{font-weight:600;font-size:.96rem;padding:13px 26px;border-radius:12px;display:inline-flex;align-items:center;gap:9px;border:1px solid transparent;transition:all .2s}
+  .btn-primary{background:linear-gradient(120deg,var(--teal-bright),var(--teal));color:#0b2219;box-shadow:0 10px 30px -10px rgba(127,216,176,.7)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-ghost{border-color:var(--line-strong)}
+  .btn-ghost:hover{border-color:var(--teal);background:rgba(127,216,176,.1)}
+  .shot{border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(127,216,176,.08)}
+  .hero .shot{max-width:980px;margin:0 auto}
+
+  section{padding:90px 0}
+  .kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  h2{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.02em;margin:10px 0 14px}
+  .sub{color:var(--text-dim);max-width:640px;margin-bottom:44px}
+  .sub code{font-family:var(--mono);font-size:.86em;color:var(--teal-bright)}
+
+  .row{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center;margin-bottom:80px}
+  .row.flip{grid-template-columns:1.25fr 1fr}
+  .row.flip .text{order:2}
+  .row h3{font-family:var(--display);font-size:1.5rem;margin-bottom:12px}
+  .row p{color:var(--text-dim);margin-bottom:14px}
+  .row ul{list-style:none;color:var(--text-dim)}
+  .row li{padding-left:22px;position:relative;margin:6px 0}
+  .row li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--teal)}
+  @media (max-width:860px){.row,.row.flip{grid-template-columns:1fr}.row.flip .text{order:0}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .card h4{font-family:var(--display);font-size:1.08rem;margin-bottom:8px}
+  .card p{color:var(--text-dim);font-size:.93rem}
+  .card .ico{width:38px;height:38px;border-radius:10px;background:rgba(127,216,176,.12);color:var(--teal-bright);display:grid;place-items:center;margin-bottom:14px;font-family:var(--mono);font-weight:600}
+
+  .install{background:linear-gradient(180deg,var(--bg),#10201a)}
+  .install .head{text-align:center;max-width:680px;margin:0 auto 44px}
+  .install .head .sub{margin:0 auto}
+  .icard{max-width:760px;margin:0 auto;background:#07100d;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+  .icard+.icard{margin-top:22px}
+  .itop{position:relative;display:flex;align-items:center;justify-content:center;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-weight:600;font-size:.84rem}
+  .copy{position:absolute;top:50%;right:10px;transform:translateY(-50%);font-family:var(--mono);font-size:.72rem;cursor:pointer;color:var(--text-dim);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:5px 10px}
+  .copy:hover{color:var(--text);border-color:var(--teal)}
+  .cmd{margin:0;padding:18px 22px;font-family:var(--mono);font-size:.86rem;line-height:1.9;color:var(--text);overflow-x:auto;white-space:pre}
+  .cmd .p{color:var(--teal);user-select:none}
+  .cmd .c{color:var(--text-faint)}
+  .ibody{padding:8px 22px;background:var(--surface)}
+  .irow{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .irow:last-child{border-bottom:0}
+  .irow .ri{font-size:20px;width:28px;text-align:center}
+  .irow .rt{flex:1;min-width:0}
+  .irow .rt b{display:block;font-weight:600}
+  .irow .rt span{font-size:.86rem;color:var(--text-dim)}
+  .irow a{color:var(--teal-bright)}
+  .irow a:hover{text-decoration:underline}
+  .irow .row-cmd{display:block;width:fit-content;max-width:100%;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:var(--teal-bright);background:rgba(127,216,176,.1);padding:3px 8px;border-radius:6px;white-space:nowrap;overflow-x:auto}
+  .badge{font-family:var(--mono);font-size:.7rem;padding:4px 10px;border-radius:999px;white-space:nowrap;color:var(--green);background:rgba(184,240,212,.08);border:1px solid rgba(184,240,212,.3)}
+  .reqs{max-width:760px;margin:30px auto 0;font-size:.9rem;color:var(--text-dim);text-align:center}
+  .reqs code{font-family:var(--mono);color:var(--teal-bright);font-size:.84rem}
+  @media (max-width:560px){.irow{flex-wrap:wrap}.irow .rt{flex:1 1 calc(100% - 42px)}.irow .badge{margin-left:42px}}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--text-faint);font-size:.88rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer a{color:var(--text-dim)}
+  footer a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.svg" alt="">Moly</a>
+    <div class="nav-links">
+      <a href="#scan">Scan</a>
+      <a href="#quarantine">Quarantine</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/ToFpon/Moly">GitHub</a>
+    </div>
+    <span class="get-pill">v0.1.0 · GPL-3.0</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Version 0.1.0 — for Ubuntu 24.04, Zorin OS 18, Debian 13</span>
+    <h1>The herb against<br><span class="accent">every poison.</span></h1>
+    <p class="lede">Moly scans your files with ClamAV and keeps an eye on its virus database — nothing more, in a
+      native GTK4 and libadwaita window that follows your desktop theme. No Flatpak: a plain Debian package.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">Install Moly</a>
+      <a class="btn btn-ghost" href="https://github.com/ToFpon/Moly">Source code</a>
+    </div>
+    <div class="shot" style="max-width:560px"><img src="img/dark.png" alt="Moly: ready to scan, state of the virus database, scan files, a folder, home or downloads" width="550" height="690"></div>
+  </div>
+</header>
+
+<section id="scan">
+  <div class="wrap">
+    <span class="kicker">Scan</span>
+    <h2>Files, folders, home, downloads</h2>
+    <p class="sub">Choose what to scan or drop it on the window. Threats show up as they are found, the scan can be
+      stopped at any time, and the database state is always in sight: last update, signatures, automatic updates
+      by the system's <code>freshclam</code>, and “Update now”.</p>
+    <div class="row">
+      <div class="text">
+        <h3>A clear result</h3>
+        <ul>
+          <li>Each threat with its signature and folder</li>
+          <li>Put one in quarantine, delete it for good, or quarantine them all</li>
+          <li>Files that could not be read are listed apart</li>
+          <li>History of past scans, reopened in one click</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/results.png" alt="Scan result: threats found, quarantine or delete each one" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="quarantine" style="background:var(--surface)">
+  <div class="wrap">
+    <span class="kicker">Quarantine</span>
+    <h2>Set aside, never lost</h2>
+    <p class="sub">A file in quarantine keeps no permission at all: it can neither be opened nor run. In case of a
+      false positive it goes back where it was — never over another file — with its permissions.</p>
+    <div class="row flip">
+      <div class="text">
+        <h3>Safe by design</h3>
+        <ul>
+          <li>The original is removed only once the copy is on disk</li>
+          <li>Restore asks first, with the threat's name</li>
+          <li>No administrator rights needed, ever</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/quarantine.png" alt="Quarantine: files set aside, restore or delete" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="schedule">
+  <div class="wrap">
+    <span class="kicker">Schedule &amp; settings</span>
+    <h2>Scheduled scans, ClamTK's settings</h2>
+    <p class="sub">Every day or every week, without opening the window: a timer of your own session, caught up at
+      startup if the computer was off. A notification at the end, threats quarantined automatically if you wish.</p>
+    <div class="row">
+      <div class="text">
+        <h3>What the scan looks at</h3>
+        <ul>
+          <li>Potentially unwanted applications</li>
+          <li>Heuristic scanning</li>
+          <li>Hidden files and folders</li>
+          <li>Files larger than 20 MB</li>
+          <li>Subfolders</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/schedule.png" alt="Scheduled scan: frequency, day, time, action on a threat, folders" loading="lazy"></div>
+    </div>
+    <div class="row flip">
+      <div class="text">
+        <h3>Your theme, light or dark</h3>
+        <p>No colours of its own: Moly follows Adwaita, your accent colour and your GTK4 theme.</p>
+      </div>
+      <div class="shot"><img src="img/light.png" alt="Moly in the light theme" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="install">
+  <div class="wrap">
+    <div class="head">
+      <span class="kicker">Install</span>
+      <h2>Ready to set sail.</h2>
+      <p class="sub">Moly is available for <b>Ubuntu 24.04 “Noble”</b> and <b>26.04 “Resolute”</b> and their derivatives — Zorin OS 18, Linux Mint 22 — from a PPA, under X11 or Wayland. ClamAV comes with it.</p>
+    </div>
+    <div class="icard">
+      <div class="itop">Terminal<button class="copy" type="button" title="Copy the two install commands" data-copy="sudo add-apt-repository ppa:nourpon/moly&#10;sudo apt update &amp;&amp; sudo apt install moly">Copy</button></div>
+      <pre class="cmd"><span class="p">$ </span>sudo add-apt-repository ppa:nourpon/moly
+<span class="p">$ </span>sudo apt update &amp;&amp; sudo apt install moly</pre>
+    </div>
+    <div class="icard">
+      <div class="ibody">
+        <div class="irow"><span class="ri">📦</span><div class="rt"><b>Debian package &amp; PPA</b><span>Signed packages, updated through apt · <a href="https://launchpad.net/~nourpon/+archive/ubuntu/moly">ppa:nourpon/moly</a></span></div><span class="badge">Recommended</span></div>
+        <div class="irow"><span class="ri">🧩</span><div class="rt"><b>Other Debian-based distributions</b><span>Debian 13… · download the .deb from <a href="https://github.com/ToFpon/Moly/releases">GitHub Releases</a>, then in a terminal:</span><code class="row-cmd">sudo apt install ./moly_*_all.deb</code></div><span class="badge">.deb</span></div>
+        <div class="irow"><span class="ri">💻</span><div class="rt"><b>Source code</b><span>GPL-3.0 · <a href="https://github.com/ToFpon/Moly">github.com/ToFpon/Moly</a> · scanning by <a href="https://www.clamav.net">ClamAV</a></span></div><span class="badge">Free software</span></div>
+        <div class="irow"><span class="ri">🐞</span><div class="rt"><b>Found a bug? An idea?</b><span><a href="https://github.com/ToFpon/Moly/issues">Open an issue on GitHub</a></span></div><span class="badge">Welcome</span></div>
+      </div>
+    </div>
+    <p class="reqs">Requirements: Python 3.10+, PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.5, ClamAV — all installed by the package.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Moly — free software, GPL-3.0 · by Tof · scanning by ClamAV · settings from ClamTK</span>
+    <span><a href="https://github.com/ToFpon/Moly">GitHub</a> · <a href="https://launchpad.net/~nourpon/+archive/ubuntu/moly">Launchpad</a> · also
+      <a href="https://tofmicro.pages-perso.free.fr/Odysseus/">Odysseus</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Ithaca/">Ithaca</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Nausicaa/">Nausicaa</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Calypso/">Calypso</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Telemaque/">Télémaque</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Sirene/">Sirène</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Argos/">Argos</a></span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => {
+      const t = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => b.textContent = t, 1600);
+    });
+  }));
+</script>
+</body>
+</html>

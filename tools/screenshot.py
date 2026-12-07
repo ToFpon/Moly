@@ -5,7 +5,7 @@ d'essai avec le faux virus EICAR.
     LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [options]
 
 Options : --dark --size=LxH --page=home|scan|results|quarantine|history --prefs=general|scan|schedule|features
-          --delay=ms
+          --schedule (analyse programmée activée) --delay=ms
 """
 import os
 import sys
@@ -36,6 +36,8 @@ from moly.settings import settings  # noqa: E402
 
 if "dark" in opts:
     settings.data["theme"] = "dark"
+if "schedule" in opts:
+    settings.data["features"] = {"schedule": True}
 w, _, h = opts.get("size", "560x700").partition("x")
 settings.data["window_width"], settings.data["window_height"] = int(w), int(h)
 page = opts.get("page", "home")
