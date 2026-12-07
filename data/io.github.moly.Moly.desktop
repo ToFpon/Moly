@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Moly
+GenericName=Virus Scanner
+GenericName[fr]=Analyse antivirus
+GenericName[de]=Virenscanner
+Comment=Scan files and folders for viruses with ClamAV
+Comment[fr]=Analyser fichiers et dossiers avec ClamAV
+Comment[de]=Dateien und Ordner mit ClamAV auf Viren prüfen
+Exec=moly %F
+Icon=io.github.moly.Moly
+Terminal=false
+Categories=GTK;GNOME;System;Security;
+Keywords=antivirus;virus;malware;clamav;scan;quarantine;
+Keywords[fr]=antivirus;virus;logiciel malveillant;clamav;analyse;quarantaine;
+Keywords[de]=Antivirus;Virus;Schadsoftware;clamav;Scan;Quarantäne;
+StartupNotify=true

@@ -1,0 +1,5 @@
+debian/bin/moly usr/bin
+data/io.github.moly.Moly.desktop usr/share/applications
+data/io.github.moly.Moly.metainfo.xml usr/share/metainfo
+data/icons/hicolor/scalable/apps/io.github.moly.Moly.svg usr/share/icons/hicolor/scalable/apps
+data/icons/hicolor/symbolic/apps/io.github.moly.Moly-symbolic.svg usr/share/icons/hicolor/symbolic/apps

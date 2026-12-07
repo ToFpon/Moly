@@ -1,0 +1,25 @@
+Source: moly
+Section: utils
+Priority: optional
+Maintainer: Tof <nourpon@gmail.com>
+Build-Depends: debhelper-compat (= 13), dh-python, python3:any
+Standards-Version: 4.6.2
+Homepage: https://github.com/ToFpon/Moly
+Vcs-Browser: https://github.com/ToFpon/Moly
+Vcs-Git: https://github.com/ToFpon/Moly.git
+Rules-Requires-Root: no
+
+Package: moly
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-gi,
+ gir1.2-gtk-4.0 (>= 4.14), gir1.2-adw-1 (>= 1.5), gir1.2-glib-2.0, clamav
+Recommends: clamav-freshclam, pkexec
+Description: simple virus scanner for GNOME, using ClamAV
+ Moly scans files and folders with ClamAV and shows the state of the virus
+ database, kept up to date by the system. Threats can be put in quarantine
+ (no permissions at all, restorable) or deleted.
+ .
+ Scans can also run on a schedule, daily or weekly, without opening the
+ window, through a timer of the user's session (no administrator rights).
+ The scan settings are those of ClamTK: potentially unwanted applications,
+ heuristic scanning, hidden files, large files, subfolders.

@@ -1,0 +1,7 @@
+moly (0.1.0~noble1) noble; urgency=medium
+
+  * Première version : analyse de fichiers et de dossiers par ClamAV,
+    état de la base des signatures, quarantaine, historique, analyse
+    programmée, réglages de ClamTK.
+
+ -- Tof <nourpon@gmail.com>  Mon, 07 Dec 2026 19:52:42 +0000

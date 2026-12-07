@@ -1,0 +1,87 @@
+# Moly — notes de travail
+
+Analyse antivirus (ClamAV) en GTK4 / libadwaita, en Python, dans la famille d'Odysseus, Ithaca, Nausicaa, Calypso,
+Télémaque, Sirène, Argos, Éos, Phémios, Euryclée et Mentor (même ossature : i18n, réglages, fonctionnalités, vrais
+dialogues, tests, paquet ; reprise d'Éos). Idée de l'utilisateur allemand qui fait beaucoup de retours à Tof :
+ClamTK n'est plus maintenu, ClamUI est trop chargé — une interface moderne, réduite à l'essentiel (mettre à jour la
+base, analyser fichiers / dossiers, analyse programmée, les réglages de ClamTK). Nom : le moly, l'herbe qu'Hermès
+donne à Ulysse pour le protéger du poison de Circé (fleur blanche, racine noire) — le premier antidote.
+
+## Règles
+
+- Répondre à Tof en français, tutoiement, avis francs. Messages de commit en français.
+- Dossiers des dépôts chez Tof (la casse compte) : ~/argos, ~/Calypso, ~/Ithaca, ~/Nausicaa, ~/Odysseus, ~/Sirene,
+  ~/Telemaque, ~/Eos, ~/Phemios, ~/tuya-dash, ~/mentor, ~/Moly (cloné par `git clone https://github.com/ToFpon/Moly
+  ~/Moly`). Toujours donner les commandes complètes, `git pull` compris.
+- Cible : Zorin OS 18.1 (Ubuntu 24.04, GNOME 46, X11, GTK 4.14, libadwaita 1.5, Python 3.12, ClamAV 1.5). Pas d'API
+  plus récente (pas d'Adw.Dialog, Adw.AlertDialog, Adw.ButtonRow, Adw.Spinner…). Paquets apt seulement.
+- Travail directement sur main. Publier seulement sur « on publie ».
+- Le `python3` du bac à sable n'a pas `gi` : utiliser `python3.12`.
+- Tout texte visible passe par `tr()` / `ntr()`. Après modification : `python3 tools/update-pot.py`, compléter
+  `data/locale/en.po` et `de.po`, puis `msgfmt -c --statistics` et `msgcmp`.
+- Dialogues : de vraies fenêtres (`common.AlertDialog`, `common.DialogWindow`, `Adw.PreferencesWindow`,
+  `Adw.AboutWindow`). Thème du système : `data/base.css` ne fait que de la mise en page (couleurs du thème :
+  @success_color, @warning_color, @error_color).
+- Fonctionnalités dans `moly/features.py` (schedule — coupée —, notify, db_warning), consultées au moment de l'usage.
+- Toute fonction passée à `idle_add` / `timeout_add` renvoie False (sauf répétition voulue).
+- Noms de fichiers : titres de lignes en TEXTE BRUT (`window.row_title`, `set_use_markup(False)` avant le titre).
+- JAMAIS de vrai logiciel malveillant ici : les tests utilisent le faux virus EICAR et une base de test.
+
+## Architecture
+
+- `backend/clam.py` (sans GTK) : `clamscan` / `freshclam` du système ; état de la base = en-tête de 512 octets des
+  `.cvd` / `.cld` (« ClamAV-VDB:date:version:signatures:…:heure », lu sans programme, le .cld le plus récent gagne)
+  dans `DatabaseDirectory` de freshclam.conf (sinon /var/lib/clamav ; `MOLY_DB_DIR` pour les tests) ; service
+  `clamav-freshclam` lu par `systemctl show` (lecture seule). La base appartient au système : « Mettre à jour
+  maintenant » = `pkexec systemctl restart clamav-freshclam` (il télécharge au démarrage ; freshclam lancé à côté
+  du service échoue sur son verrou), sinon `pkexec freshclam` ; `MOLY_UPDATE_CMD` pour les tests.
+- `backend/scan.py` : `Scan` = clamscan dans son groupe de processus (Arrêter = SIGTERM au groupe), sortie lue ligne à
+  ligne (« chemin: X FOUND / OK / Excluded / Symbolic link / Empty file », « WARNING: chemin: … » = erreur), stderr
+  lu à part, LC_ALL=C, noms en surrogateescape. Réglages de ClamTK → options : `--detect-pua`, `--heuristic-alerts`,
+  cachés exclus par `--exclude` / `--exclude-dir` « /\.[^/]*$ », gros fichiers `--max-filesize` /
+  `--max-scansize` 20M ou 2047M (clamscan ne lit pas au-delà de 2 Go - 1), `-r` (sans lui, premier niveau
+  seulement). Avancement : fichiers comptés à part (`count_files`, mêmes règles ; « Excluded » ne compte pas),
+  « Chargement des signatures… » avant la première ligne (10 à 20 s avec la vraie base). Code 2 avec des fichiers
+  lus = fait (erreurs de droits) ; sinon échec avec la ligne ERROR de clamscan. `MOLY_CLAM_DB` = `--database=`.
+- `backend/quarantine.py` : ~/.local/share/moly/quarantine/<horodatage-hasard>/file (droits 0000) + info.json
+  (chemin d'origine, menace, date, taille, droits). Renommage, sinon copie + fsync puis suppression de
+  l'original ; remise par lien dur (jamais par-dessus un fichier : « nom (2) »), droits d'origine rendus.
+- `backend/history.py` : 100 dernières analyses (history.json). `backend/schedule.py` : minuteur systemd de
+  l'UTILISATEUR (`moly-scan.timer` OnCalendar + Persistent=true, `moly-scan.service` = `moly --scheduled`, Nice /
+  IOSchedulingClass idle), posé / retiré par `app.sync_schedule` (réglages schedule_* et fonctionnalité, 400 ms
+  après le dernier changement) ; `MOLY_SYSTEMCTL` pour les tests.
+- `app.py` : instance unique, HANDLES_COMMAND_LINE (`moly CHEMIN…` = analyse, `--scheduled` = analyse sans fenêtre
+  des dossiers choisis — [] = dossier personnel —, `hold()` pendant l'analyse ; fenêtre ouverte : l'analyse s'y
+  montre), `finish_scan` (quarantaine automatique si réglée, historique, notification Gio : menace = priorité
+  haute, sinon seulement fenêtre pas au premier plan).
+- `ui/window.py` : Adw.NavigationView — accueil (état : icône bouclier / avertissement / erreur aux couleurs du
+  thème, date de la base, signatures, service ; « Mettre à jour maintenant » ; Analyser : fichiers Ctrl+O, dossier
+  Ctrl+Maj+O, dossier personnel, téléchargements ; dépôt de fichiers sur la fenêtre ; dernière analyse ; analyse
+  programmée), analyse (progression, fichier en cours, menaces au fil de l'eau, Arrêter ; `can_pop` faux pendant),
+  résultat (en-tête maison : un Adw.StatusPage dans une boîte perdait son titre ; une ligne par menace :
+  Quarantaine / Supprimer définitivement ; « Tout mettre en quarantaine » ; fichiers non lus), quarantaine
+  (Remettre — question, fausse alerte —, Supprimer), historique. `ui/preferences.py` : Général, Analyse (les
+  réglages de ClamTK), Programmée (activer = fonctionnalité `schedule`, fréquence, jour, heure, minute, action en
+  cas de menace, dossiers), Fonctionnalités.
+
+## Tests
+
+```sh
+python3.12 -m unittest discover -s tests            # moteur : vrai clamscan sur une base de test (EICAR)
+xvfb-run -a python3.12 tests/ui_smoke.py             # doit finir par « Aucune erreur. »
+LANGUAGE=en … ; LANGUAGE=de …
+python3 -m pyflakes moly tests tools
+```
+
+`tests/samples.py` : EICAR, base `.ndb` (corps du fichier, à n'importe quel décalage : un EICAR au bout d'un fichier
+de 21 Mo est trouvé, ou pas selon le réglage « gros fichiers »), faux en-têtes .cvd, arbre d'essai (caché, profond,
+gros, propres). `tests/demo.py` : session jetable (XDG, base de test, faux systemctl, mise à jour factice).
+Bac à sable : `apt install clamav clamav-daemon` ; freshclam ne joint pas database.clamav.net d'ici (pas grave).
+Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png
+[--dark] [--size=LxH] [--page=home|results|quarantine|history] [--prefs=PAGE]`.
+
+## Feuille de route
+
+1. EN COURS (0.1.0) : moteur, fenêtre, préférences, programmation, traductions, paquet, site.
+2. Idées : « Analyser avec Moly » dans le clic droit d'Odysseus ; clamdscan --fdpass si clamav-daemon tourne
+   (pas de 15 s de chargement à chaque analyse).

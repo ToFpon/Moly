@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.moly.Moly</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Moly</name>
+  <summary>Simple virus scanner, with ClamAV</summary>
+  <developer id="io.github.tofpon">
+    <name>Tof</name>
+  </developer>
+  <description>
+    <p>Moly scans files and folders with ClamAV and shows the state of the virus database, kept up to date by the
+      system. It stays focused on what is needed.</p>
+    <ul>
+      <li>Scan files, a folder, your home or your downloads; or drop them on the window</li>
+      <li>Database state: date, number of signatures, automatic updates; update now</li>
+      <li>Threats put in quarantine (no permissions at all, restorable) or deleted</li>
+      <li>Scheduled scan, daily or weekly, without opening the window</li>
+      <li>The scan settings of ClamTK: potentially unwanted applications, heuristics, hidden files, large files,
+        subfolders</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.moly.Moly.desktop</launchable>
+  <url type="homepage">https://github.com/ToFpon/Moly</url>
+  <url type="bugtracker">https://github.com/ToFpon/Moly/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-07">
+      <description>
+        <ul>
+          <li>First version: scan with ClamAV, database state, quarantine, history, scheduled scan, ClamTK
+            settings</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

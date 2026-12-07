@@ -1,0 +1,7 @@
+/* Mise en page seulement : les couleurs viennent du thème (succès / avertissement / erreur, accent). */
+.moly-status { -gtk-icon-size: 96px; margin-bottom: 6px; }
+.moly-status.success { color: @success_color; }
+.moly-status.warning { color: @warning_color; }
+.moly-status.error { color: @error_color; }
+.moly-small-pill { padding: 4px 14px; min-height: 0; }
+.moly-has-items { color: @warning_color; }

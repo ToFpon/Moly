@@ -1,0 +1,35 @@
+.TH MOLY 1 "December 2026" "Moly 0.1.0" "User Commands"
+.SH NAME
+moly \- simple virus scanner using ClamAV (Moly)
+.SH SYNOPSIS
+.B moly
+[\fIFILE\fR|\fIFOLDER\fR]...
+.br
+.B moly \-\-scheduled
+.SH DESCRIPTION
+Moly scans files and folders with ClamAV (clamscan) and shows the state of the
+virus database. Threats can be put in quarantine or deleted. Files and folders
+given on the command line are scanned at once.
+.SH OPTIONS
+.TP
+.B \-\-scheduled
+Scan the folders chosen for the scheduled scan without opening the window,
+then send a notification. Used by the user timer moly-scan.timer.
+.TP
+.B \-\-version
+Print the version and exit.
+.SH FILES
+.TP
+.I ~/.config/moly/settings.json
+Preferences.
+.TP
+.I ~/.local/share/moly/quarantine/
+Files in quarantine, without any permission.
+.TP
+.I ~/.config/systemd/user/moly-scan.timer
+Scheduled scan, when enabled.
+.SH SEE ALSO
+.BR clamscan (1),
+.BR freshclam (1)
+.SH HOMEPAGE
+https://github.com/ToFpon/Moly
