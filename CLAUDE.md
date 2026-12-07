@@ -83,7 +83,7 @@ Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools
 ## Publication (comme Éos)
 
 Paquet, commande et module : `moly` (nom libre chez Debian sid et Ubuntu noble, vérifié le 07/12/2026). PPA
-`ppa:nourpon/moly` (À CRÉER par Tof sur Launchpad avant le premier envoi) : `tools/ppa.sh` chez Tof (noble puis
+`ppa:nourpon/moly` (créé par Tof) : `tools/ppa.sh` chez Tof (noble puis
 resolute, garde-fou « à » en fin de ligne du changelog, puis le site par `tools/site.sh`, dossier Moly des pages perso
 Free). Nouvelle version : version dans `moly/__init__.py`, `debian/moly.1`, `<release>` de la fiche AppStream, entrée
 de `debian/changelog` (« X~noble1 », date RÉELLE — `date -R`), commit « Version X » sur main :
@@ -99,7 +99,7 @@ validate (note pédante), desktop-file-validate.
 
 ## Feuille de route
 
-1. FAIT (0.1.0, à essayer chez Tof puis à publier sur « on publie ») : moteur, fenêtre, préférences, programmation,
+1. FAIT et publié en 0.1.0 (validé par Tof, à essayer par l'utilisateur allemand) : moteur, fenêtre, préférences, programmation,
    traductions en / de (158 textes), paquet, site, README.
 2. Idées : « Analyser avec Moly » dans le clic droit d'Odysseus ; clamdscan --fdpass si clamav-daemon tourne
    (pas de 15 s de chargement à chaque analyse).
