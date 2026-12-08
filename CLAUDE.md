@@ -46,7 +46,9 @@ donne à Ulysse pour le protéger du poison de Circé (fleur blanche, racine noi
 - `backend/quarantine.py` : ~/.local/share/moly/quarantine/<horodatage-hasard>/file (droits 0000) + info.json
   (chemin d'origine, menace, date, taille, droits). Renommage, sinon copie + fsync puis suppression de
   l'original ; remise par lien dur (jamais par-dessus un fichier : « nom (2) »), droits d'origine rendus.
-- `backend/history.py` : 100 dernières analyses (history.json). `backend/schedule.py` : minuteur systemd de
+- `backend/history.py` : 100 dernières analyses (history.json). Fichiers non lus : nombre + les 200 premiers (`error_list`, retour de
+  l'utilisateur allemand : rouverte depuis « Dernière analyse », la liste était VIDE — seul le nombre était gardé) ;
+  au-delà, « … et N autres » ; analyse d'avant (sans liste) : pas de flèche, « liste non gardée » (`fichiers_non_lus`). `backend/schedule.py` : minuteur systemd de
   l'UTILISATEUR (`moly-scan.timer` OnCalendar + Persistent=true, `moly-scan.service` = `moly --scheduled`, Nice /
   IOSchedulingClass idle), posé / retiré par `app.sync_schedule` (réglages schedule_* et fonctionnalité, 400 ms
   après le dernier changement) ; `MOLY_SYSTEMCTL` pour les tests.

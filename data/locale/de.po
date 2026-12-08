@@ -21,8 +21,12 @@ msgid "Remerciements"
 msgstr "Dank"
 
 #: moly/app.py:35
-msgid "Pas encore de base de signatures : « Mettre à jour maintenant », ou patientez quelques minutes après l'installation de ClamAV"
-msgstr "Noch keine Signaturdatenbank: „Jetzt aktualisieren“ oder einige Minuten nach der Installation von ClamAV warten"
+msgid ""
+"Pas encore de base de signatures : « Mettre à jour maintenant », ou "
+"patientez quelques minutes après l'installation de ClamAV"
+msgstr ""
+"Noch keine Signaturdatenbank: „Jetzt aktualisieren“ oder einige Minuten nach "
+"der Installation von ClamAV warten"
 
 #: moly/app.py:37 moly/ui/window.py:267
 msgid "ClamAV n'est pas installé"
@@ -66,29 +70,42 @@ msgid_plural "{n} fichiers mis en quarantaine"
 msgstr[0] "{n} Datei in Quarantäne verschoben"
 msgstr[1] "{n} Dateien in Quarantäne verschoben"
 
-#: moly/features.py:33 moly/ui/preferences.py:83 moly/ui/window.py:238 moly/ui/window.py:419
+#: moly/features.py:33 moly/ui/preferences.py:83 moly/ui/window.py:238
+#: moly/ui/window.py:419
 msgid "Analyse programmée"
 msgstr "Geplante Prüfung"
 
 #: moly/features.py:34
-msgid "Analyser des dossiers chaque jour ou chaque semaine, sans ouvrir Moly (minuteur de votre session, sans droits d'administrateur)"
-msgstr "Ordner täglich oder wöchentlich prüfen, ohne Moly zu öffnen (ein Timer Ihrer Sitzung, ohne Administratorrechte)"
+msgid ""
+"Analyser des dossiers chaque jour ou chaque semaine, sans ouvrir Moly "
+"(minuteur de votre session, sans droits d'administrateur)"
+msgstr ""
+"Ordner täglich oder wöchentlich prüfen, ohne Moly zu öffnen (ein Timer Ihrer "
+"Sitzung, ohne Administratorrechte)"
 
 #: moly/features.py:37
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
 #: moly/features.py:38
-msgid "Prévenir à la fin d'une analyse quand la fenêtre n'est pas au premier plan, et toujours en cas de menace"
-msgstr "Am Ende einer Prüfung benachrichtigen, wenn das Fenster nicht im Vordergrund ist, und immer bei einer Bedrohung"
+msgid ""
+"Prévenir à la fin d'une analyse quand la fenêtre n'est pas au premier plan, "
+"et toujours en cas de menace"
+msgstr ""
+"Am Ende einer Prüfung benachrichtigen, wenn das Fenster nicht im Vordergrund "
+"ist, und immer bei einer Bedrohung"
 
 #: moly/features.py:41
 msgid "Base ancienne"
 msgstr "Veraltete Datenbank"
 
 #: moly/features.py:42
-msgid "Signaler une base de signatures qui n'a pas été mise à jour depuis plus de 3 jours"
-msgstr "Auf eine Signaturdatenbank hinweisen, die seit mehr als 3 Tagen nicht aktualisiert wurde"
+msgid ""
+"Signaler une base de signatures qui n'a pas été mise à jour depuis plus de 3 "
+"jours"
+msgstr ""
+"Auf eine Signaturdatenbank hinweisen, die seit mehr als 3 Tagen nicht "
+"aktualisiert wurde"
 
 #: moly/features.py:36
 msgid "Demande systemd (systemctl)"
@@ -163,7 +180,8 @@ msgid "Programmes potentiellement indésirables"
 msgstr "Potenziell unerwünschte Programme"
 
 #: moly/ui/preferences.py:68
-msgid "Logiciels publicitaires, outils de piratage, mineurs de cryptomonnaie… (PUA)"
+msgid ""
+"Logiciels publicitaires, outils de piratage, mineurs de cryptomonnaie… (PUA)"
 msgstr "Adware, Hacking-Werkzeuge, Kryptowährungs-Miner… (PUA)"
 
 #: moly/ui/preferences.py:69
@@ -171,8 +189,11 @@ msgid "Analyse heuristique"
 msgstr "Heuristische Prüfung"
 
 #: moly/ui/preferences.py:70
-msgid "Repère aussi les fichiers suspects d'après leur forme, pas seulement les menaces connues"
-msgstr "Erkennt auch verdächtig aufgebaute Dateien, nicht nur bekannte Bedrohungen"
+msgid ""
+"Repère aussi les fichiers suspects d'après leur forme, pas seulement les "
+"menaces connues"
+msgstr ""
+"Erkennt auch verdächtig aufgebaute Dateien, nicht nur bekannte Bedrohungen"
 
 #: moly/ui/preferences.py:71
 msgid "Fichiers et dossiers cachés"
@@ -203,8 +224,12 @@ msgid "Programmée"
 msgstr "Geplant"
 
 #: moly/ui/preferences.py:84
-msgid "Faite sans ouvrir Moly, par un minuteur de votre session ; rattrapée au démarrage si le PC était éteint à l'heure prévue"
-msgstr "Läuft ohne Moly zu öffnen über einen Timer Ihrer Sitzung; wird beim Start nachgeholt, wenn der Rechner zur geplanten Zeit aus war"
+msgid ""
+"Faite sans ouvrir Moly, par un minuteur de votre session ; rattrapée au "
+"démarrage si le PC était éteint à l'heure prévue"
+msgstr ""
+"Läuft ohne Moly zu öffnen über einen Timer Ihrer Sitzung; wird beim Start "
+"nachgeholt, wenn der Rechner zur geplanten Zeit aus war"
 
 #: moly/ui/preferences.py:86
 msgid "Activer"
@@ -239,8 +264,11 @@ msgid "Fonctionnalités"
 msgstr "Funktionen"
 
 #: moly/ui/preferences.py:188
-msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Moly"
-msgstr "Jede Funktion wird sofort ein- oder ausgeschaltet, ohne Moly neu zu starten"
+msgid ""
+"Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer "
+"Moly"
+msgstr ""
+"Jede Funktion wird sofort ein- oder ausgeschaltet, ohne Moly neu zu starten"
 
 #: moly/ui/preferences.py:113
 msgid "Prévenir seulement"
@@ -351,8 +379,11 @@ msgid "En quarantaine"
 msgstr "In Quarantäne"
 
 #: moly/ui/window.py:129
-msgid "Le fichier ne passe pas par la corbeille : il ne pourra pas être récupéré."
-msgstr "Die Datei wird nicht in den Papierkorb verschoben: Sie kann nicht wiederhergestellt werden."
+msgid ""
+"Le fichier ne passe pas par la corbeille : il ne pourra pas être récupéré."
+msgstr ""
+"Die Datei wird nicht in den Papierkorb verschoben: Sie kann nicht "
+"wiederhergestellt werden."
 
 #: moly/ui/window.py:268
 msgid "Installez-le avec : sudo apt install clamav clamav-freshclam"
@@ -366,15 +397,16 @@ msgstr "Signaturen werden geladen…"
 msgid "Résultat"
 msgstr "Ergebnis"
 
-#: moly/ui/window.py:573 moly/ui/window.py:85 moly/ui/window.py:171 moly/ui/window.py:322
+#: moly/ui/window.py:588 moly/ui/window.py:85 moly/ui/window.py:171
+#: moly/ui/window.py:322
 msgid "Quarantaine"
 msgstr "Quarantäne"
 
-#: moly/ui/window.py:630
+#: moly/ui/window.py:645
 msgid "Le fichier ne pourra pas être récupéré."
 msgstr "Die Datei kann nicht wiederhergestellt werden."
 
-#: moly/ui/window.py:647 moly/ui/window.py:175
+#: moly/ui/window.py:662 moly/ui/window.py:175
 msgid "Historique"
 msgstr "Verlauf"
 
@@ -394,7 +426,7 @@ msgstr "Täglich um {time}"
 msgid "Mettre à l'écart, sans droits ; on peut l'en ressortir"
 msgstr "Beiseitelegen, ohne Rechte; kann wieder herausgeholt werden"
 
-#: moly/ui/window.py:91 moly/ui/window.py:595
+#: moly/ui/window.py:91 moly/ui/window.py:610
 msgid "Supprimer définitivement…"
 msgstr "Endgültig löschen…"
 
@@ -443,7 +475,8 @@ msgid "Les téléchargements"
 msgstr "Die Downloads"
 
 #: moly/ui/window.py:229
-msgid "Vous pouvez aussi déposer des fichiers ou des dossiers sur cette fenêtre"
+msgid ""
+"Vous pouvez aussi déposer des fichiers ou des dossiers sur cette fenêtre"
 msgstr "Sie können auch Dateien oder Ordner auf dieses Fenster ziehen"
 
 #: moly/ui/window.py:234
@@ -451,8 +484,12 @@ msgid "Dernière analyse"
 msgstr "Letzte Prüfung"
 
 #: moly/ui/window.py:272
-msgid "Elle se télécharge au premier démarrage du service de mise à jour ; « Mettre à jour maintenant » le lance tout de suite"
-msgstr "Sie wird beim ersten Start des Aktualisierungsdienstes heruntergeladen; „Jetzt aktualisieren“ startet ihn sofort"
+msgid ""
+"Elle se télécharge au premier démarrage du service de mise à jour ; « Mettre "
+"à jour maintenant » le lance tout de suite"
+msgstr ""
+"Sie wird beim ersten Start des Aktualisierungsdienstes heruntergeladen; "
+"„Jetzt aktualisieren“ startet ihn sofort"
 
 #: moly/ui/window.py:303
 msgid "aucune menace"
@@ -482,39 +519,53 @@ msgstr "Bedrohungen"
 msgid "Fichiers non lus"
 msgstr "Nicht gelesene Dateien"
 
-#: moly/ui/window.py:560
+#: moly/ui/window.py:545
+msgid "{n} fichier illisible ou absent"
+msgid_plural "{n} fichiers illisibles ou absents"
+msgstr[0] "{n} unlesbare oder fehlende Datei"
+msgstr[1] "{n} unlesbare oder fehlende Dateien"
+
+#: moly/ui/window.py:547
+msgid "liste non gardée pour cette analyse"
+msgstr "Liste für diese Prüfung nicht gespeichert"
+
+#: moly/ui/window.py:575
 msgid "Menaces mises en quarantaine"
 msgstr "Bedrohungen in Quarantäne verschoben"
 
-#: moly/ui/window.py:565
+#: moly/ui/window.py:580
 msgid "Quarantaine vide"
 msgstr "Quarantäne ist leer"
 
-#: moly/ui/window.py:566
+#: moly/ui/window.py:581
 msgid "Les fichiers dangereux mis à l'écart apparaîtront ici"
 msgstr "Beiseitegelegte gefährliche Dateien erscheinen hier"
 
-#: moly/ui/window.py:570
-msgid "Ces fichiers sont rangés sans aucun droit : ils ne peuvent ni s'ouvrir ni s'exécuter"
-msgstr "Diese Dateien liegen ohne jede Berechtigung: Sie können weder geöffnet noch ausgeführt werden"
+#: moly/ui/window.py:585
+msgid ""
+"Ces fichiers sont rangés sans aucun droit : ils ne peuvent ni s'ouvrir ni "
+"s'exécuter"
+msgstr ""
+"Diese Dateien liegen ohne jede Berechtigung: Sie können weder geöffnet noch "
+"ausgeführt werden"
 
-#: moly/ui/window.py:637
+#: moly/ui/window.py:652
 msgid "Aucune analyse"
 msgstr "Keine Prüfungen"
 
-#: moly/ui/window.py:642
+#: moly/ui/window.py:657
 msgid "Effacer l'historique"
 msgstr "Verlauf löschen"
 
-#: moly/ui/window.py:128 moly/ui/window.py:629
+#: moly/ui/window.py:128 moly/ui/window.py:644
 msgid "Supprimer définitivement « {name} » ?"
 msgstr "„{name}“ endgültig löschen?"
 
-#: moly/ui/window.py:130 moly/ui/window.py:618 moly/ui/window.py:631
+#: moly/ui/window.py:130 moly/ui/window.py:633 moly/ui/window.py:646
 msgid "Annuler"
 msgstr "Abbrechen"
 
-#: moly/ui/window.py:130 moly/ui/window.py:631
+#: moly/ui/window.py:130 moly/ui/window.py:646
 msgid "Supprimer"
 msgstr "Löschen"
 
@@ -523,40 +574,42 @@ msgid "Pas encore de base de signatures"
 msgstr "Noch keine Signaturdatenbank"
 
 #: moly/ui/window.py:278
-msgid "Les nouvelles menaces ne sont pas reconnues ; vérifiez votre connexion ou mettez à jour"
-msgstr "Neue Bedrohungen werden nicht erkannt; prüfen Sie Ihre Verbindung oder aktualisieren Sie"
+msgid ""
+"Les nouvelles menaces ne sont pas reconnues ; vérifiez votre connexion ou "
+"mettez à jour"
+msgstr ""
+"Neue Bedrohungen werden nicht erkannt; prüfen Sie Ihre Verbindung oder "
+"aktualisieren Sie"
 
 #: moly/ui/window.py:288
 msgid "mise à jour automatique active"
 msgstr "automatische Aktualisierung aktiv"
 
-#: moly/ui/window.py:541
-msgid "{n} fichier illisible ou absent"
-msgid_plural "{n} fichiers illisibles ou absents"
-msgstr[0] "{n} unlesbare oder fehlende Datei"
-msgstr[1] "{n} unlesbare oder fehlende Dateien"
-
-#: moly/ui/window.py:590 moly/ui/window.py:618
+#: moly/ui/window.py:605 moly/ui/window.py:633
 msgid "Remettre"
 msgstr "Wiederherstellen"
 
-#: moly/ui/window.py:591
+#: moly/ui/window.py:606
 msgid "Remettre le fichier à sa place d'origine"
 msgstr "Datei an ihren ursprünglichen Ort zurücklegen"
 
-#: moly/ui/window.py:615
+#: moly/ui/window.py:630
 msgid "Remettre « {name} » ?"
 msgstr "„{name}“ wiederherstellen?"
 
-#: moly/ui/window.py:616
-msgid "ClamAV l'a reconnu comme « {threat} ». Ne le remettez que si vous êtes sûr qu'il est inoffensif (fausse alerte)."
-msgstr "ClamAV hat sie als „{threat}“ erkannt. Stellen Sie sie nur wieder her, wenn Sie sicher sind, dass sie harmlos ist (Fehlalarm)."
+#: moly/ui/window.py:631
+msgid ""
+"ClamAV l'a reconnu comme « {threat} ». Ne le remettez que si vous êtes sûr "
+"qu'il est inoffensif (fausse alerte)."
+msgstr ""
+"ClamAV hat sie als „{threat}“ erkannt. Stellen Sie sie nur wieder her, wenn "
+"Sie sicher sind, dass sie harmlos ist (Fehlalarm)."
 
 #: moly/ui/window.py:112
 msgid "Impossible de mettre en quarantaine"
 msgstr "Verschieben in Quarantäne nicht möglich"
 
-#: moly/ui/window.py:125 moly/ui/window.py:627
+#: moly/ui/window.py:125 moly/ui/window.py:642
 msgid "Impossible de supprimer"
 msgstr "Löschen nicht möglich"
 
@@ -586,7 +639,7 @@ msgstr "automatische Aktualisierung angehalten"
 msgid "pas de mise à jour automatique"
 msgstr "keine automatische Aktualisierung"
 
-#: moly/ui/window.py:303 moly/ui/window.py:664
+#: moly/ui/window.py:303 moly/ui/window.py:679
 msgid "{n} menace"
 msgid_plural "{n} menaces"
 msgstr[0] "{n} Bedrohung"
@@ -614,17 +667,17 @@ msgid_plural "{n} mis en quarantaine automatiquement"
 msgstr[0] "{n} automatisch in Quarantäne"
 msgstr[1] "{n} automatisch in Quarantäne"
 
-#: moly/ui/window.py:556
+#: moly/ui/window.py:571
 msgid "{n} fichier n'a pas pu être mis en quarantaine"
 msgid_plural "{n} fichiers n'ont pas pu être mis en quarantaine"
 msgstr[0] "{n} Datei konnte nicht in Quarantäne verschoben werden"
 msgstr[1] "{n} Dateien konnten nicht in Quarantäne verschoben werden"
 
-#: moly/ui/window.py:611
+#: moly/ui/window.py:626
 msgid "Impossible de remettre le fichier"
 msgstr "Datei konnte nicht wiederhergestellt werden"
 
-#: moly/ui/window.py:613
+#: moly/ui/window.py:628
 msgid "Remis : {path}"
 msgstr "Wiederhergestellt: {path}"
 
@@ -644,18 +697,24 @@ msgid_plural "{n} fichiers"
 msgstr[0] "{n} Datei"
 msgstr[1] "{n} Dateien"
 
-#: moly/ui/window.py:663
+#: moly/ui/window.py:559
+msgid "… et {n} autre"
+msgid_plural "… et {n} autres"
+msgstr[0] "… und {n} weitere"
+msgstr[1] "… und {n} weitere"
+
+#: moly/ui/window.py:678
 msgid "programmée"
 msgstr "geplant"
 
-#: moly/ui/window.py:665
+#: moly/ui/window.py:680
 msgid "arrêtée"
 msgstr "angehalten"
 
-#: moly/ui/window.py:666
+#: moly/ui/window.py:681
 msgid "échec"
 msgstr "fehlgeschlagen"
 
-#: moly/ui/window.py:666
+#: moly/ui/window.py:681
 msgid "rien"
 msgstr "nichts"

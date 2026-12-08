@@ -535,14 +535,29 @@ class MainWindow(Adw.ApplicationWindow):
             self.threat_rows.append(row)
         self.threats_group.set_visible(bool(threats))
         self.all_btn.set_visible(sum(1 for r in self.threat_rows if r.pending) > 1)
-        errors = (result.errors if result is not None else [])
+        if result is not None:
+            errors = list(result.errors)
+        else:                                   # liste gardée dans l'historique (avant 0.1.1 : rien)
+            errors = [tuple(e) for e in entry.get("error_list") or []
+                      if isinstance(e, (list, tuple)) and len(e) == 2]
         count = entry.get("errors", 0) or len(errors)
         self.errors_group.set_visible(bool(count))
-        self.errors_row.set_subtitle(ntr("{n} fichier illisible ou absent", "{n} fichiers illisibles ou absents",
-                                         count).format(n=count))
-        for path, msg in errors[:200]:
+        sub = ntr("{n} fichier illisible ou absent", "{n} fichiers illisibles ou absents", count).format(n=count)
+        if count and not errors:
+            sub += " · " + tr("liste non gardée pour cette analyse")
+        self.errors_row.set_subtitle(sub)
+        self.errors_row.set_enable_expansion(bool(errors))
+        self.errors_row.set_expanded(False)
+        shown_errors = errors[:history.ERRORS_KEPT]
+        for path, msg in shown_errors:
             r = Adw.ActionRow(subtitle=shown(msg))
             row_title(r, path)
+            self.errors_row.add_row(r)
+            self._error_rows.append(r)
+        if count > len(shown_errors) and shown_errors:
+            more = count - len(shown_errors)
+            r = Adw.ActionRow(title=ntr("… et {n} autre", "… et {n} autres", more).format(n=number(more)))
+            r.add_css_class("dim-label")
             self.errors_row.add_row(r)
             self._error_rows.append(r)
         if self.nav.get_visible_page() is not self.results_page:

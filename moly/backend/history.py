@@ -7,6 +7,7 @@ import os
 from typing import Optional
 
 LIMIT = 100
+ERRORS_KEPT = 200        # fichiers non lus gardés par analyse (la page en montre autant) ; le nombre total reste
 
 
 def path() -> str:
@@ -31,6 +32,8 @@ def add(result, scheduled: bool = False) -> dict:
         "scanned": result.scanned,
         "threats": [{"path": t.path, "name": t.name} for t in result.threats],
         "errors": len(result.errors),
+        # la liste elle-même (retour d'un utilisateur : rouverte depuis « Dernière analyse », la liste était vide)
+        "error_list": [[p, m] for p, m in result.errors[:ERRORS_KEPT]],
         "state": result.state,
         "message": result.message,
         "scheduled": scheduled,

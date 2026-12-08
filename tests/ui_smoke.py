@@ -234,6 +234,34 @@ def historique(win):
 
 
 @step
+def fichiers_non_lus(win):
+    """Retour de l'utilisateur allemand : la liste des fichiers non lus était vide une fois l'analyse rouverte depuis
+    « Dernière analyse » (seul leur nombre était gardé)."""
+    import time
+    from moly.backend import scan
+    errs = [(f"/root/secret-{i}", "Permission denied") for i in range(250)]
+    history.add(scan.Result(targets=["/"], started=time.time(), finished=time.time(), scanned=1000, errors=errs,
+                            state="done"))
+    win.nav.pop_to_tag("home")
+    win.refresh_home()
+    win.last_row.emit("activated")
+    yield Wait(0.3)
+    rows = win._error_rows
+    check(win.errors_group.get_visible() and win.errors_row.get_enable_expansion() and len(rows) == 201
+          and rows[0].get_title() == "/root/secret-0"
+          and rows[-1].get_title() == ntr("… et {n} autre", "… et {n} autres", 50).format(n=50),
+          f"dernière analyse rouverte : fichiers non lus listés ({len(rows)} lignes)")
+    old = dict(history.last())
+    old.pop("error_list")                       # analyse d'avant 0.1.1 : nombre seulement
+    win.show_entry(old)
+    yield Wait(0.2)
+    check(not win._error_rows and not win.errors_row.get_enable_expansion()
+          and tr("liste non gardée pour cette analyse") in win.errors_row.get_subtitle(),
+          "ancienne analyse : pas de flèche vers une liste vide, et on dit pourquoi")
+    win.nav.pop_to_tag("home")
+
+
+@step
 def programmee(win):
     log = os.path.join(TMP, "systemctl.log")
     fake = os.environ["MOLY_SYSTEMCTL"]
