@@ -88,6 +88,11 @@
   .install{background:linear-gradient(180deg,var(--bg),#10201a)}
   .install .head{text-align:center;max-width:680px;margin:0 auto 44px}
   .install .head .sub{margin:0 auto}
+  .need{max-width:760px;margin:0 auto 22px;display:flex;gap:16px;align-items:flex-start;padding:18px 22px;border-radius:16px;background:rgba(240,200,90,.10);border:1px solid rgba(240,200,90,.55);box-shadow:0 12px 40px -20px rgba(240,200,90,.35)}
+  .need .ni{font-size:1.7rem;line-height:1}
+  .need b{color:#f3d27a}
+  .need p{margin:6px 0 0;color:var(--text-dim);font-size:.93rem}
+  .need code{font-family:var(--mono);font-size:.84rem;color:var(--text);background:rgba(0,0,0,.25);padding:2px 7px;border-radius:6px}
   .icard{max-width:760px;margin:0 auto;background:#07100d;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
   .icard+.icard{margin-top:22px}
   .itop{position:relative;display:flex;align-items:center;justify-content:center;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-weight:600;font-size:.84rem}
@@ -222,22 +227,25 @@
     <div class="head">
       <span class="kicker">Install</span>
       <h2>Ready to set sail.</h2>
-      <p class="sub">Moly is available for <b>Ubuntu 24.04 “Noble”</b> and <b>26.04 “Resolute”</b> and their derivatives — Zorin OS 18, Linux Mint 22 — from a PPA, under X11 or Wayland. ClamAV comes with it.</p>
+      <p class="sub">Moly is available for <b>Ubuntu 24.04 “Noble”</b> and <b>26.04 “Resolute”</b> and their derivatives — Zorin OS 18, Linux Mint 22 — from a PPA, under X11 or Wayland.</p>
     </div>
+    <div class="need"><span class="ni">⚠️</span><div><b>Moly needs ClamAV, the antivirus engine.</b>
+      <p>Two packages: <code>clamav</code> (the scanner) and <code>clamav-freshclam</code> (keeps the virus database up to date). The commands below install them together with Moly.</p>
+      <p>Right after installing, ClamAV downloads its virus database: give it a few minutes before your first scan.</p></div></div>
     <div class="icard">
-      <div class="itop">Terminal<button class="copy" type="button" title="Copy the two install commands" data-copy="sudo add-apt-repository ppa:nourpon/moly&#10;sudo apt update &amp;&amp; sudo apt install moly">Copy</button></div>
+      <div class="itop">Terminal<button class="copy" type="button" title="Copy the two install commands" data-copy="sudo add-apt-repository ppa:nourpon/moly&#10;sudo apt update &amp;&amp; sudo apt install clamav clamav-freshclam moly">Copy</button></div>
       <pre class="cmd"><span class="p">$ </span>sudo add-apt-repository ppa:nourpon/moly
-<span class="p">$ </span>sudo apt update &amp;&amp; sudo apt install moly</pre>
+<span class="p">$ </span>sudo apt update &amp;&amp; sudo apt install clamav clamav-freshclam moly</pre>
     </div>
     <div class="icard">
       <div class="ibody">
         <div class="irow"><span class="ri">📦</span><div class="rt"><b>Debian package &amp; PPA</b><span>Signed packages, updated through apt · <a href="https://launchpad.net/~nourpon/+archive/ubuntu/moly">ppa:nourpon/moly</a></span></div><span class="badge">Recommended</span></div>
-        <div class="irow"><span class="ri">🧩</span><div class="rt"><b>Other Debian-based distributions</b><span>Debian 13… · download the .deb from <a href="https://github.com/ToFpon/Moly/releases">GitHub Releases</a>, then in a terminal:</span><code class="row-cmd">sudo apt install ./moly_*_all.deb</code></div><span class="badge">.deb</span></div>
+        <div class="irow"><span class="ri">🧩</span><div class="rt"><b>Other Debian-based distributions</b><span>Debian 13… · download the .deb from <a href="https://github.com/ToFpon/Moly/releases">GitHub Releases</a>, then in a terminal:</span><code class="row-cmd">sudo apt install clamav clamav-freshclam ./moly_*_all.deb</code></div><span class="badge">.deb</span></div>
         <div class="irow"><span class="ri">💻</span><div class="rt"><b>Source code</b><span>GPL-3.0 · <a href="https://github.com/ToFpon/Moly">github.com/ToFpon/Moly</a> · scanning by <a href="https://www.clamav.net">ClamAV</a></span></div><span class="badge">Free software</span></div>
         <div class="irow"><span class="ri">🐞</span><div class="rt"><b>Found a bug? An idea?</b><span><a href="https://github.com/ToFpon/Moly/issues">Open an issue on GitHub</a></span></div><span class="badge">Welcome</span></div>
       </div>
     </div>
-    <p class="reqs">Requirements: Python 3.10+, PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.5, ClamAV — all installed by the package.</p>
+    <p class="reqs">Requirements: Python 3.10+, PyGObject, GTK ≥ 4.14, libadwaita ≥ 1.5, ClamAV (<code>clamav</code>, <code>clamav-freshclam</code>) — all installed by the commands above.</p>
   </div>
 </section>
 

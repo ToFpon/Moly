@@ -25,14 +25,20 @@ Website: https://tofmicro.pages-perso.free.fr/Moly/
 
 ## Install
 
+> [!IMPORTANT]
+> **Moly needs ClamAV, the antivirus engine**: `clamav` (the scanner) and `clamav-freshclam` (keeps the virus
+> database up to date). The commands below install them together with Moly. Right after installing, ClamAV
+> downloads its virus database: give it a few minutes before your first scan.
+
 Ubuntu 24.04 / 26.04, Zorin OS 18, Linux Mint 22:
 
 ```sh
 sudo add-apt-repository ppa:nourpon/moly
-sudo apt update && sudo apt install moly
+sudo apt update && sudo apt install clamav clamav-freshclam moly
 ```
 
-Other Debian-based distributions (Debian 13…): the .deb of the GitHub Releases, `sudo apt install ./moly_*_all.deb`.
+Other Debian-based distributions (Debian 13…): the .deb of the GitHub Releases, then
+`sudo apt install clamav clamav-freshclam ./moly_*_all.deb`.
 
 From the sources: `sudo apt install clamav clamav-freshclam`, then `bin/moly` (needs python3-gi, GTK 4.14,
 libadwaita 1.5).
@@ -88,15 +94,20 @@ base est celle du système, mise à jour par `freshclam`.
 
 ## Installation
 
+> [!IMPORTANT]
+> **Moly a besoin de ClamAV, le moteur antivirus** : `clamav` (l'analyse) et `clamav-freshclam` (tient la base
+> des virus à jour). Les commandes ci-dessous les installent avec Moly. Juste après l'installation, ClamAV
+> télécharge sa base des virus : laissez-lui quelques minutes avant la première analyse.
+
 Ubuntu 24.04 / 26.04, Zorin OS 18, Linux Mint 22 :
 
 ```sh
 sudo add-apt-repository ppa:nourpon/moly
-sudo apt update && sudo apt install moly
+sudo apt update && sudo apt install clamav clamav-freshclam moly
 ```
 
-Autres distributions basées sur Debian (Debian 13…) : le .deb des Releases de GitHub,
-`sudo apt install ./moly_*_all.deb`.
+Autres distributions basées sur Debian (Debian 13…) : le .deb des Releases de GitHub, puis
+`sudo apt install clamav clamav-freshclam ./moly_*_all.deb`.
 
 Depuis les sources : `sudo apt install clamav clamav-freshclam`, puis `bin/moly` (python3-gi, GTK 4.14,
 libadwaita 1.5).
