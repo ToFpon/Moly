@@ -35,6 +35,12 @@ donne à Ulysse pour le protéger du poison de Circé (fleur blanche, racine noi
   `clamav-freshclam` lu par `systemctl show` (lecture seule). La base appartient au système : « Mettre à jour
   maintenant » = `pkexec systemctl restart clamav-freshclam` (il télécharge au démarrage ; freshclam lancé à côté
   du service échoue sur son verrou), sinon `pkexec freshclam` ; `MOLY_UPDATE_CMD` pour les tests.
+  Mises à jour automatiques (idée de l'utilisateur allemand) : `auto_updates` = service ACTIVÉ (`is-enabled`) ET en
+  marche ; `set_auto_updates` = `pkexec systemctl enable|disable --now clamav-freshclam` (service du SYSTÈME, pour
+  tous les utilisateurs ; `MOLY_AUTO_CMD` pour les tests) ; fréquence = « Checks » de freshclam.conf
+  (`checks_per_day`, `MOLY_FRESHCLAM_CONF`), en LECTURE SEULE : Debian / Ubuntu réécrivent ce fichier (debconf) à
+  chaque mise à jour de ClamAV — on donne `sudo dpkg-reconfigure clamav-freshclam`. Pas de mises à jour
+  « programmées » à nous : le service vérifie déjà 24 fois par jour.
 - `backend/scan.py` : `Scan` = clamscan dans son groupe de processus (Arrêter = SIGTERM au groupe), sortie lue ligne à
   ligne (« chemin: X FOUND / OK / Excluded / Symbolic link / Empty file », « WARNING: chemin: … » = erreur), stderr
   lu à part, LC_ALL=C, noms en surrogateescape. Réglages de ClamTK → options : `--detect-pua`, `--heuristic-alerts`,
@@ -57,12 +63,15 @@ donne à Ulysse pour le protéger du poison de Circé (fleur blanche, racine noi
   montre), `finish_scan` (quarantaine automatique si réglée, historique, notification Gio : menace = priorité
   haute, sinon seulement fenêtre pas au premier plan).
 - `ui/window.py` : Adw.NavigationView — accueil (état : icône bouclier / avertissement / erreur aux couleurs du
-  thème, date de la base, signatures, service ; « Mettre à jour maintenant » ; Analyser : fichiers Ctrl+O, dossier
+  thème, date de la base, signatures, service ; « Mettre à jour maintenant » SEULEMENT quand la base pose problème
+  (absente, vieille), sinon ligne « Mises à jour de la base » → Préférences → Mises à jour ; Analyser : fichiers Ctrl+O, dossier
   Ctrl+Maj+O, dossier personnel, téléchargements ; dépôt de fichiers sur la fenêtre ; dernière analyse ; analyse
   programmée), analyse (progression, fichier en cours, menaces au fil de l'eau, Arrêter ; `can_pop` faux pendant),
   résultat (en-tête maison : un Adw.StatusPage dans une boîte perdait son titre ; une ligne par menace :
   Quarantaine / Supprimer définitivement ; « Tout mettre en quarantaine » ; fichiers non lus), quarantaine
-  (Remettre — question, fausse alerte —, Supprimer), historique. `ui/preferences.py` : Général, Analyse (les
+  (Remettre — question, fausse alerte —, Supprimer), historique. `ui/preferences.py` : Général, Mises à jour (base, « Mettre à jour
+  maintenant », interrupteur des mises à jour automatiques — montre l'état RÉEL du service après coup —, fréquence),
+  Analyse (les
   réglages de ClamTK), Programmée (activer = fonctionnalité `schedule`, fréquence, jour, heure, minute, action en
   cas de menace, dossiers), Fonctionnalités.
 
@@ -103,5 +112,6 @@ validate (note pédante), desktop-file-validate.
 
 1. FAIT et publié en 0.1.0 (validé par Tof, à essayer par l'utilisateur allemand) : moteur, fenêtre, préférences, programmation,
    traductions en / de (158 textes), paquet, site, README.
-2. Idées : « Analyser avec Moly » dans le clic droit d'Odysseus ; clamdscan --fdpass si clamav-daemon tourne
+2. FAIT (à publier) : fichiers non lus gardés dans l'historique, onglet Mises à jour ; « Analyser avec Moly » dans
+   le clic droit d'Odysseus (côté Odysseus). Idées : clamdscan --fdpass si clamav-daemon tourne
    (pas de 15 s de chargement à chaque analyse).

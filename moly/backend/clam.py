@@ -150,6 +150,70 @@ def service_state() -> str:
     return lines[1] or "unknown"
 
 
+def service_enabled() -> Optional[bool]:
+    """Le service de mise à jour démarre-t-il avec l'ordinateur ? None = pas de service (lecture seule)."""
+    if service_state() == "absent":
+        return None
+    code, out = _systemctl("is-enabled", SERVICE)
+    return out.splitlines()[0].strip() in ("enabled", "enabled-runtime") if out else False
+
+
+def auto_updates() -> Optional[bool]:
+    """Mises à jour automatiques actives = service activé ET en marche ; None = pas de service."""
+    enabled = service_enabled()
+    if enabled is None:
+        return None
+    return enabled and service_state() in ("active", "activating", "reloading")
+
+
+def freshclam_conf() -> str:
+    return os.environ.get("MOLY_FRESHCLAM_CONF") or "/etc/clamav/freshclam.conf"
+
+
+def checks_per_day() -> int:
+    """Vérifications par jour du service (« Checks » de freshclam.conf ; 12 par défaut dans freshclam). Lecture
+    seule : Debian / Ubuntu réécrivent ce fichier (debconf) à chaque mise à jour de ClamAV."""
+    try:
+        with open(freshclam_conf(), encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 2 and parts[0] == "Checks" and parts[1].isdigit():
+                    return int(parts[1])
+    except OSError:
+        pass
+    return 12
+
+
+def auto_command(on: bool) -> Optional[list]:
+    """Activer / couper les mises à jour automatiques : le service du SYSTÈME (pour tous les utilisateurs), avec les
+    droits d'administrateur. MOLY_AUTO_CMD remplace pkexec systemctl (tests)."""
+    action = ["enable", "--now"] if on else ["disable", "--now"]
+    env = os.environ.get("MOLY_AUTO_CMD")
+    if env:
+        return env.split() + action + [SERVICE]
+    pkexec = shutil.which("pkexec")
+    return [pkexec, "systemctl", *action, SERVICE] if pkexec else None
+
+
+def set_auto_updates(on: bool, timeout: float = 120) -> tuple[bool, str]:
+    """(réussi, message) ; bloquant, dans un fil. « cancelled » : mot de passe refusé ou fenêtre fermée."""
+    cmd = auto_command(on)
+    if not cmd:
+        return False, "nocommand"
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
+                           env=dict(os.environ, LC_ALL="C"))
+    except subprocess.TimeoutExpired:
+        return False, "timeout"
+    except OSError as e:
+        return False, str(e)
+    if p.returncode in (126, 127) and "pkexec" in cmd[0]:
+        return False, "cancelled"
+    if p.returncode != 0:
+        return False, ((p.stderr or p.stdout or "").strip().splitlines() or [str(p.returncode)])[-1]
+    return True, ""
+
+
 def update_command() -> Optional[list]:
     """Commande à lancer (avec les droits d'administrateur, par pkexec) pour mettre la base à jour tout de
     suite. MOLY_UPDATE_CMD remplace tout (tests)."""

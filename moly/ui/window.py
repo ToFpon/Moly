@@ -43,7 +43,8 @@ def when(ts: float) -> str:
 
 def number(n: int) -> str:
     text = f"{n:,}"
-    return text.replace(",", " " if LANGUAGE == "fr" else ("." if LANGUAGE == "de" else ","))
+    # espace fine INSÉCABLE en français : « 8 727 041 » ne se coupe plus en fin de ligne
+    return text.replace(",", "\u202f" if LANGUAGE == "fr" else ("." if LANGUAGE == "de" else ","))
 
 
 def weekday_names() -> list[str]:
@@ -239,6 +240,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.schedule_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
         self.schedule_row.connect("activated", lambda *_: self._open_prefs("schedule"))
         self.info_group.add(self.schedule_row)
+        self.updates_row = Adw.ActionRow(title=tr("Mises à jour de la base"), activatable=True)
+        self.updates_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        self.updates_row.connect("activated", lambda *_: self._open_prefs("updates"))
+        self.info_group.add(self.updates_row)
         box.append(self.info_group)
         self.home_page = self._page("Moly", "home", self._scrolled(box), home=True)
 
@@ -294,7 +299,15 @@ class MainWindow(Adw.ApplicationWindow):
         self.status_icon.add_css_class(cls)
         self.status_title.set_label(title)
         self.status_sub.set_label(sub + ("\n" if sub and parts else "") + " · ".join(parts))
-        self.update_btn.set_visible(have_scan and clam.update_command() is not None and not self._updating)
+        # bouton sur l'accueil seulement quand la base pose problème (absente, vieille) ; sinon dans Préférences →
+        # Mises à jour (idée de l'utilisateur allemand), l'état de la base reste ici en une ligne
+        problem = cls == "warning"
+        self.update_btn.set_visible(problem and have_scan and clam.update_command() is not None
+                                    and not self._updating)
+        auto = clam.auto_updates() if have_scan else None
+        self.updates_row.set_visible(have_scan)
+        self.updates_row.set_subtitle(tr("Automatiques") if auto else tr("Coupées") if auto is False
+                                      else tr("Pas de service de mise à jour"))
         self.scan_group.set_sensitive(have_scan and self.scan is None)
         last = history.last()
         self.last_row.set_visible(last is not None)
@@ -307,7 +320,7 @@ class MainWindow(Adw.ApplicationWindow):
         if on:
             self.schedule_row.set_subtitle(schedule_text() + " · " +
                                            ", ".join(place_name(p) for p in self._schedule_folders()))
-        self.info_group.set_visible(self.last_row.get_visible() or on)
+        self.info_group.set_visible(self.last_row.get_visible() or on or self.updates_row.get_visible())
         self.refresh_quarantine_button()
 
     @staticmethod
@@ -326,7 +339,8 @@ class MainWindow(Adw.ApplicationWindow):
                 btn.remove_css_class("moly-has-items")
 
     # ------------------------------------------------------------------ mise à jour de la base
-    def update_database(self):
+    def update_database(self, done_cb=None, done=None):
+        done_cb = done_cb or done
         if self._updating:
             return
         self._updating = True
@@ -349,6 +363,8 @@ class MainWindow(Adw.ApplicationWindow):
                 toast(self, tr("Base à jour") if after == before else tr("Base mise à jour"))
             elif msg != "cancelled":
                 alert(self, tr("La mise à jour a échoué"), shown(msg))
+            if done_cb is not None:
+                done_cb()
             return False
         import threading
         threading.Thread(target=work, daemon=True).start()

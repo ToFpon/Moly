@@ -11,7 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from .. import features  # noqa: E402
-from ..i18n import LANGUAGE_NAMES, tr  # noqa: E402
+from ..i18n import LANGUAGE_NAMES, ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
 from .common import combo_row, shown  # noqa: E402
 
@@ -40,7 +40,9 @@ class PreferencesWindow(Adw.PreferencesWindow):
     def __init__(self, parent=None):
         super().__init__(title=tr("Préférences"), search_enabled=False, default_width=700, default_height=640,
                          transient_for=parent)
+        self.parent = parent
         self.add(self._general())
+        self.add(self._updates())
         self.add(self._scan())
         self.add(self._schedule())
         self.add(self._features())
@@ -181,6 +183,95 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 row.set_active(on)
         if key == "features" or key.startswith("schedule_"):
             self._sync_schedule()
+
+    # ------------------------------------------------ mises à jour de la base (idée de l'utilisateur allemand)
+    def _updates(self) -> Adw.PreferencesPage:
+        page = Adw.PreferencesPage(title=tr("Mises à jour"), icon_name="software-update-available-symbolic",
+                                   name="updates")
+        base = Adw.PreferencesGroup()
+        self.db_row = Adw.ActionRow(title=tr("Base de signatures"))
+        self.db_now = Gtk.Button(label=tr("Mettre à jour maintenant"), valign=Gtk.Align.CENTER)
+        self.db_now.connect("clicked", lambda *_: self._update_now())
+        self.db_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
+        self.db_row.add_suffix(self.db_spinner)
+        self.db_row.add_suffix(self.db_now)
+        base.add(self.db_row)
+        page.add(base)
+        auto = Adw.PreferencesGroup(
+            title=tr("Mises à jour automatiques"),
+            description=tr("Le service de mise à jour de ClamAV (clamav-freshclam) appartient au système : le "
+                           "changer vaut pour tous les utilisateurs et demande le mot de passe administrateur."))
+        self.auto_row = Adw.SwitchRow(title=tr("Mettre à jour automatiquement"))
+        self.auto_row.connect("notify::active", self._auto_toggled)
+        auto.add(self.auto_row)
+        self.checks_row = Adw.ActionRow(title=tr("Fréquence"))
+        self.checks_row.set_subtitle_lines(3)
+        auto.add(self.checks_row)
+        page.add(auto)
+        self._auto_quiet = False
+        self._auto_busy = False
+        self._fill_updates()
+        return page
+
+    def _fill_updates(self):
+        from ..backend import clam
+        from .window import number, when
+        info = clam.db_info()
+        if info.present:
+            self.db_row.set_subtitle(shown(tr("Mise à jour {date}").format(date=when(info.updated)) + " · " +
+                                           ntr("{n} signature", "{n} signatures", info.signatures).format(n=number(info.signatures))))
+        else:
+            self.db_row.set_subtitle(tr("Pas encore de base de signatures"))
+        updating = bool(getattr(self.parent, "_updating", False))
+        self.db_now.set_visible(not updating and clam.update_command() is not None)
+        self.db_spinner.set_visible(updating)
+        self.db_spinner.set_spinning(updating)
+        auto = clam.auto_updates()
+        self._auto_quiet = True
+        self.auto_row.set_active(bool(auto))
+        self._auto_quiet = False
+        self.auto_row.set_sensitive(auto is not None and not self._auto_busy and clam.auto_command(True) is not None)
+        if auto is None:
+            self.auto_row.set_subtitle(tr("Service absent : sudo apt install clamav-freshclam"))
+        else:
+            self.auto_row.set_subtitle(tr("La base est vérifiée et téléchargée en arrière-plan") if auto
+                                       else tr("Coupées : la base ne se met plus à jour d'elle-même"))
+        n = clam.checks_per_day()
+        self.checks_row.set_subtitle(
+            tr("{n} vérifications par jour").format(n=n) + "\n" +
+            tr("Réglée par ClamAV (« Checks » de freshclam.conf) : Debian et Ubuntu réécrivent ce fichier à chaque mise "
+               "à jour de ClamAV, Moly ne la change donc pas. Pour la changer : sudo dpkg-reconfigure "
+               "clamav-freshclam"))
+        self.checks_row.set_visible(auto is not None)
+
+    def _update_now(self):
+        if self.parent is not None and hasattr(self.parent, "update_database"):
+            self.parent.update_database(done=self._fill_updates)
+            self._fill_updates()
+
+    def _auto_toggled(self, row, *_):
+        if self._auto_quiet or self._auto_busy:
+            return
+        from ..backend import clam
+        from .common import alert
+        on = row.get_active()
+        self._auto_busy = True
+        row.set_sensitive(False)
+
+        def work():
+            ok, msg = clam.set_auto_updates(on)
+            GLib.idle_add(done, ok, msg)
+
+        def done(ok, msg):
+            self._auto_busy = False
+            self._fill_updates()                     # l'interrupteur montre l'état RÉEL du service
+            if self.parent is not None and hasattr(self.parent, "refresh_home"):
+                self.parent.refresh_home()
+            if not ok and msg != "cancelled":
+                alert(self, tr("Le service de mise à jour n'a pas pu être changé"), shown(msg))
+            return False
+        import threading
+        threading.Thread(target=work, daemon=True).start()
 
     def _features(self) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title=tr("Fonctionnalités"), icon_name="application-x-addon-symbolic",

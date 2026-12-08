@@ -104,12 +104,14 @@ def accueil(win):
     sub = win.status_sub.get_label()
     check(tr("mise à jour automatique active") in sub and "8" in sub,
           f"accueil : date, signatures, service ({sub})")
-    check(win.update_btn.get_visible(), "« Mettre à jour maintenant » proposé")
+    check(not win.update_btn.get_visible() and win.updates_row.get_visible()
+          and win.updates_row.get_subtitle() == tr("Automatiques"),
+          "base à jour : pas de bouton sur l'accueil, ligne « Mises à jour de la base »")
     check(not win.last_row.get_visible() and not win.schedule_row.get_visible(),
           "rien d'autre tant qu'aucune analyse n'est faite")
     win.update_database()
     yield Wait(5, until=lambda: not win._updating)
-    check(win.update_btn.get_visible(), "mise à jour faite (commande factice), bouton revenu")
+    check(not win._updating, "mise à jour faite (commande factice)")
     yield Wait(0.2)
 
 
@@ -122,6 +124,7 @@ def base_ancienne(win):
     win.refresh_home()
     check(win.status_icon.has_css_class("warning") and "9" in win.status_title.get_label(),
           f"base vieille de 9 jours signalée ({win.status_title.get_label()})")
+    check(win.update_btn.get_visible(), "base vieille : « Mettre à jour maintenant » sur l'accueil")
     features.set_enabled("db_warning", False)
     win.refresh_home()
     check(win.status_title.get_label() == tr("Prêt à analyser"), "« Base ancienne » coupée : plus signalé")
@@ -265,9 +268,10 @@ def fichiers_non_lus(win):
 def programmee(win):
     log = os.path.join(TMP, "systemctl.log")
     fake = os.environ["MOLY_SYSTEMCTL"]
+    os.replace(fake, fake + ".orig")            # même faux systemctl (service de mise à jour), commandes notées
     with open(fake, "w") as fh:
-        fh.write(f'#!/bin/sh\necho "$@" >> {log}\ncase "$*" in *show*clamav-freshclam*) '
-                 'printf "loaded\\nactive\\n";; esac\nexit 0\n')
+        fh.write(f'#!/bin/sh\necho "$@" >> {log}\nexec {fake}.orig "$@"\n')
+    os.chmod(fake, 0o755)
     features.set_enabled("schedule", True)
     settings["schedule_frequency"] = "daily"
     settings["schedule_hour"] = 8
@@ -337,9 +341,26 @@ def preferences(win):
     p = PreferencesWindow(win)
     p.present()
     yield Wait(0.3)
-    for name in ("general", "scan", "schedule", "features"):
+    for name in ("general", "updates", "scan", "schedule", "features"):
         p.set_visible_page_name(name)
         yield Wait(0.1)
+    # onglet Mises à jour (idée de l'utilisateur allemand) : service du système, fréquence en lecture seule
+    from moly.backend import clam
+    check(p.auto_row.get_active() and p.auto_row.get_sensitive() and "24" in p.checks_row.get_subtitle()
+          and p.db_now.get_visible(), "Mises à jour : automatiques, 24 vérifications par jour, « maintenant »")
+    p.auto_row.set_active(False)
+    yield Wait(5, until=lambda: clam.auto_updates() is False and p.auto_row.get_sensitive())
+    check(clam.auto_updates() is False and not p.auto_row.get_active()
+          and win.updates_row.get_subtitle() == tr("Coupées"), "mises à jour automatiques coupées (service arrêté)")
+    p.auto_row.set_active(True)
+    yield Wait(5, until=lambda: clam.auto_updates() is True and p.auto_row.get_sensitive())
+    check(clam.auto_updates() and p.auto_row.get_active() and win.updates_row.get_subtitle() == tr("Automatiques"),
+          "mises à jour automatiques remises")
+    p.db_now.emit("clicked")
+    yield Wait(5, until=lambda: not win._updating and p.db_now.get_visible())
+    check(not win._updating and p.db_now.get_visible(), "« Mettre à jour maintenant » depuis l'onglet")
+    check(not win.update_btn.get_visible() and win.updates_row.get_visible(),
+          "accueil : base à jour → pas de bouton, ligne « Mises à jour de la base »")
     check(set(p.feature_rows) == {f.id for f in features.FEATURES}, "toutes les fonctionnalités dans les Préférences")
     p.close()
 
