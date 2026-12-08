@@ -112,6 +112,6 @@ validate (note pédante), desktop-file-validate.
 
 1. FAIT et publié en 0.1.0 (validé par Tof, à essayer par l'utilisateur allemand) : moteur, fenêtre, préférences, programmation,
    traductions en / de (158 textes), paquet, site, README.
-2. FAIT (à publier) : fichiers non lus gardés dans l'historique, onglet Mises à jour ; « Analyser avec Moly » dans
+2. FAIT et publié en 0.2.0 (validé par Tof : « nickel ») : fichiers non lus gardés dans l'historique, onglet Mises à jour ; « Analyser avec Moly » dans
    le clic droit d'Odysseus (côté Odysseus). Idées : clamdscan --fdpass si clamav-daemon tourne
    (pas de 15 s de chargement à chaque analyse).

@@ -1,3 +1,11 @@
+moly (0.2.0~noble1) noble; urgency=medium
+
+  * Préférences : onglet « Mises à jour » (base, mises à jour automatiques,
+    fréquence).
+  * Fichiers non lus gardés dans l'historique, revus en rouvrant une analyse.
+
+ -- Tof <nourpon@gmail.com>  Tue, 08 Dec 2026 16:45:02 +0000
+
 moly (0.1.0~noble1) noble; urgency=medium
 
   * Première version : analyse de fichiers et de dossiers par ClamAV,
