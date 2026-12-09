@@ -1,3 +1,9 @@
+moly (0.2.1~noble1) noble; urgency=medium
+
+  * Préférences : onglets gardés en haut (la fenêtre s'élargit si besoin).
+
+ -- Tof <nourpon@gmail.com>  Wed, 09 Dec 2026 11:34:10 +0000
+
 moly (0.2.0~noble1) noble; urgency=medium
 
   * Préférences : onglet « Mises à jour » (base, mises à jour automatiques,
