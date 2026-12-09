@@ -38,7 +38,7 @@ def _switch(title: str, key: str, subtitle: str = "") -> Adw.SwitchRow:
 
 class PreferencesWindow(Adw.PreferencesWindow):
     def __init__(self, parent=None):
-        super().__init__(title=tr("Préférences"), search_enabled=False, default_width=700, default_height=640,
+        super().__init__(title=tr("Préférences"), search_enabled=False, default_width=860, default_height=640,
                          transient_for=parent)
         self.parent = parent
         self.add(self._general())
@@ -48,6 +48,37 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self.add(self._features())
         settings.connect(self._follow)
         self.connect("close-request", lambda *_: (settings.disconnect(self._follow), False)[1])
+        self.connect("map", lambda *_: GLib.timeout_add(60, self._fit_tabs))
+
+    def _fit_tabs(self, tries: int = 0) -> bool:
+        """Onglets EN HAUT (retour de l'utilisateur allemand : avec un 5e onglet, libadwaita les descendait en bas,
+        petits) : tant qu'ils n'y tiennent pas, la fenêtre s'élargit (police agrandie, langue aux mots longs), sans
+        dépasser 90 % de l'écran."""
+        bar = self._switcher_bar()
+        if bar is None or not bar.get_reveal() or tries >= 12:
+            return False
+        limit = 1400
+        mon = self.get_display().get_monitor_at_surface(self.get_surface()) if self.get_surface() else None
+        if mon is not None:
+            limit = int(mon.get_geometry().width * 0.9)
+        width = self.get_width()
+        if width >= limit:
+            return False
+        self.set_default_size(min(limit, width + 60), self.get_height())
+        GLib.timeout_add(40, lambda: (self._fit_tabs(tries + 1), False)[1])
+        return False
+
+    def _switcher_bar(self):
+        stack = [self]
+        while stack:
+            w = stack.pop()
+            if isinstance(w, Adw.ViewSwitcherBar):
+                return w
+            c = w.get_first_child()
+            while c is not None:
+                stack.append(c)
+                c = c.get_next_sibling()
+        return None
 
     def _general(self) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title=tr("Général"), icon_name="preferences-system-symbolic", name="general")

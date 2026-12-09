@@ -104,8 +104,9 @@ Odysseus bleu, Ithaca violet, Nausicaa orange, Calypso turquoise, Télémaque ve
 aurore, Phémios bronze) ; version dans la pastille et l'accroche ; aucune ligne de plus de 512 caractères. Captures :
 `site/img/` en anglais, sombre sauf light.png (dark, light, results `--page=results`, quarantine, settings
 `--prefs=scan --size=700x560`, schedule `--prefs=schedule --schedule --size=700x700`) ; README `docs/captures/` en
-français (accueil, sombre, resultat, quarantaine, reglages, programmee). Préférences : 700 px de large (à 620, les
-onglets français étaient tronqués). Paquet vérifié ici : dpkg-buildpackage, lintian sans remarque, appstreamcli
+français (accueil, sombre, resultat, quarantaine, reglages, programmee). Préférences : 860 px de large, puis élargies à l'ouverture
+tant que libadwaita met les onglets EN BAS, petits (`PreferencesWindow._fit_tabs`, 90 % de l'écran au plus ; retour de
+l'utilisateur allemand avec le 5e onglet « Mises à jour » et sa police agrandie : à 700 px, ils descendaient). Paquet vérifié ici : dpkg-buildpackage, lintian sans remarque, appstreamcli
 validate (note pédante), desktop-file-validate.
 
 ## Feuille de route
