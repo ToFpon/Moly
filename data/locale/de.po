@@ -261,7 +261,7 @@ msgstr "Zu prüfender Ordner"
 
 #: moly/ui/preferences.py:189
 msgid "Mises à jour"
-msgstr "Aktualisierungen"
+msgstr "Updates"
 
 #: moly/ui/preferences.py:191 moly/ui/preferences.py:192
 msgid "Base de signatures"
