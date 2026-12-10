@@ -1,3 +1,10 @@
+moly (0.2.2~noble1) noble; urgency=medium
+
+  * Allemand : l'onglet des mises à jour s'appelle « Updates » (le mot
+    tient en entier, suggestion d'un utilisateur allemand).
+
+ -- Tof <nourpon@gmail.com>  Thu, 10 Dec 2026 15:19:10 +0000
+
 moly (0.2.1~noble1) noble; urgency=medium
 
   * Préférences : onglets gardés en haut (la fenêtre s'élargit si besoin).

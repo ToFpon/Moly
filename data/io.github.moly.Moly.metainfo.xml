@@ -25,6 +25,13 @@
   <url type="bugtracker">https://github.com/ToFpon/Moly/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-12-10">
+      <description>
+        <ul>
+          <li>German: the updates tab of the Preferences is now called “Updates” and is no longer cut off</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-08">
       <description>
         <ul>
