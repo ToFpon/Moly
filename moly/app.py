@@ -111,7 +111,25 @@ class MolyApp(Adw.Application):
                                     on_done=lambda s: GLib.idle_add(self._scheduled_done, s))
         self.background_scan.start()
 
+    def adopt_scan(self, s):
+        """Fenêtre fermée pendant une analyse programmée : elle continue sans fenêtre."""
+        self.hold()
+        self.background_scan = s
+        s.on_progress = s.on_threat = None
+        s.on_done = lambda s: GLib.idle_add(self._scheduled_done, s)
+        if s.wait(0):
+            GLib.idle_add(self._scheduled_done, s)        # finie juste avant
+
+    def do_shutdown(self):
+        # session fermée, « Quitter » : clamscan a son propre groupe, il continuait seul
+        for s in (self.background_scan, getattr(self.window, "scan", None)):
+            if s is not None:
+                s.cancel()
+        Adw.Application.do_shutdown(self)
+
     def _scheduled_done(self, s):
+        if s is not self.background_scan:
+            return False
         self.background_scan = None
         self.finish_scan(s, scheduled=True)
         self.release()
@@ -138,12 +156,14 @@ class MolyApp(Adw.Application):
 
     def notify_result(self, r, isolated: int = 0):
         n = len(r.threats)
-        if r.state == "failed":
+        if r.state == "failed" and not n:
             title, body = tr("L'analyse a échoué"), failure_text(r.message)
-        elif n:
+        elif n:                             # même si l'analyse s'est mal finie : c'est ce qui compte
             title = ntr("{n} menace trouvée", "{n} menaces trouvées", n).format(n=n)
             body = (ntr("{n} fichier mis en quarantaine", "{n} fichiers mis en quarantaine", isolated)
                     .format(n=isolated) if isolated else tr("Ouvrez Moly pour décider quoi en faire"))
+        elif not r.scanned:
+            title, body = tr("Rien n'a été analysé"), ""
         else:
             title = tr("Aucune menace trouvée")
             body = ntr("{n} fichier analysé", "{n} fichiers analysés", r.scanned).format(n=r.scanned)

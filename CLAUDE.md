@@ -91,6 +91,22 @@ Bac à sable : `apt install clamav clamav-daemon` ; freshclam ne joint pas datab
 Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png
 [--dark] [--size=LxH] [--page=home|results|quarantine|history] [--prefs=PAGE]`.
 
+## Chasse de décembre 2026 (tests `test_hunt`, `chasse_decembre` d'ui_smoke : ils échouent sur la 0.2.2)
+
+- FAUX « Aucune menace trouvée » : dossier CACHÉ choisi exprès avec « Fichiers cachés » coupé (clamscan l'écartait lui-même)
+  → exclusions ancrées SOUS chaque dossier demandé (`arguments(opts, targets)`, `_regex`) ; dossier sans droits
+  (« Can't open directory. ») et message inconnu sur un vrai fichier → « Fichiers non lus » ; fichier de plus de 2 Go
+  (clamscan répond « OK » sans le lire) → « toobig » ; rien lu du tout → « Rien n'a été analysé ».
+- Retour à la ligne dans un nom : clamscan coupe la ligne, et un dossier piégé (« x\n/home/moi/lettre.odt ») faisait
+  mettre en quarantaine un AUTRE fichier → `resolve_line` recolle avec les lignes d'avant si ce fichier existe.
+- Quarantaine : fiche écrite AVANT de déplacer (disque plein : fichier parti sans fiche, introuvable) ; dossier de la
+  quarantaine écarté des analyses ; droits refusés à la remise (clé FAT) : pas une erreur.
+- Analyse demandée pendant une autre (« Analyser avec Moly », programmée) : mise en attente (`_next`), lancée quand les
+  menaces de la première ne sont plus à l'écran ; avant, perdue sans un mot.
+- Fenêtre fermée pendant l'analyse programmée : elle continue (`app.adopt_scan`). Session fermée : clamscan arrêté
+  (`do_shutdown`). « Arrêter » au moment du lancement : pris en compte.
+- Rouvert depuis l'historique, un fichier modifié depuis n'a plus de bouton « Supprimer ».
+
 ## Publication (comme Éos)
 
 Paquet, commande et module : `moly` (nom libre chez Debian sid et Ubuntu noble, vérifié le 07/12/2026). PPA

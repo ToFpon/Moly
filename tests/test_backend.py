@@ -90,7 +90,7 @@ class ScanTest(unittest.TestCase):
         self.assertEqual((s.result.state, s.result.message), ("failed", "nodb"))
 
     def test_options(self):
-        a = scan.arguments(scan.Options(pua=False, heuristic=False, hidden=False, big=False, recursive=False))
+        a = scan.arguments(scan.Options(pua=False, heuristic=False, hidden=False, big=False, recursive=False), ["/usr"])
         self.assertIn("--detect-pua=no", a)
         self.assertIn("--heuristic-alerts=no", a)
         self.assertIn("--max-filesize=20M", a)
