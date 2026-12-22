@@ -70,11 +70,15 @@ def isolate(path: str, threat: str) -> Item:
     d = os.path.join(base, qid)
     os.mkdir(d, 0o700)
     target = os.path.join(d, "file")
+    item = Item(qid, os.path.abspath(path), threat, time.time(), st.st_size, stat.S_IMODE(st.st_mode))
     try:
+        # la fiche AVANT le fichier : disque plein, il partait dans un dossier sans fiche, invisible dans Moly
+        _write_json(os.path.join(d, "info.json"), item.__dict__)
+        _fsync_dir(d)
         try:
             os.rename(path, target)
         except OSError:
-            with open(path, "rb") as src, open(target, "xb") as dst:
+            with open(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as src, open(target, "xb") as dst:
                 shutil.copyfileobj(src, dst, 1 << 20)
                 dst.flush()
                 os.fsync(dst.fileno())
@@ -83,8 +87,6 @@ def isolate(path: str, threat: str) -> Item:
             _fsync_dir(d)
             os.unlink(path)
         os.chmod(target, 0)
-        item = Item(qid, os.path.abspath(path), threat, time.time(), st.st_size, stat.S_IMODE(st.st_mode))
-        _write_json(os.path.join(d, "info.json"), item.__dict__)
         _fsync_dir(d)
         return item
     except OSError:
@@ -139,10 +141,13 @@ def restore(item: Item, dest: Optional[str] = None) -> str:
                 shutil.copyfileobj(s, t, 1 << 20)
                 t.flush()
                 os.fsync(t.fileno())
-        os.chmod(target, item.mode & 0o7777 or 0o644)
     except OSError:
         os.chmod(src, 0)
         raise
+    try:
+        os.chmod(target, item.mode & 0o7777 or 0o644)
+    except OSError:
+        pass                                # clé FAT, partage : pas de droits à rendre, le fichier est bien là
     shutil.rmtree(d, ignore_errors=True)
     return target
 

@@ -164,8 +164,9 @@ class PreferencesWindow(Adw.PreferencesWindow):
         from ..app import scheduled_folders
         chosen = [f for f in settings["schedule_folders"] if isinstance(f, str)]
         for path in scheduled_folders():
-            row = Adw.ActionRow(subtitle=shown(path) if chosen else tr("Par défaut"))
+            row = Adw.ActionRow()
             row.set_use_markup(False)
+            row.set_subtitle(shown(path) if chosen else tr("Par défaut"))
             from .window import place_name
             row.set_title(shown(place_name(path)))
             row.add_prefix(Gtk.Image(icon_name="folder-symbolic"))

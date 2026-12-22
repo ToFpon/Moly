@@ -195,8 +195,7 @@ def arreter(win):
         with open(os.path.join(many, f"f{i}"), "w") as fh:
             fh.write("x" * 200)
     win.start_scan([many])
-    yield Wait(0.3)
-    win.stop_scan()
+    win.stop_scan()                   # tout de suite : clamscan lit 4000 petits fichiers en un clin d'œil
     yield Wait(20, until=lambda: win.scan is None)
     check(win.results_title.get_label() == tr("Analyse arrêtée"), f"analyse arrêtée ({win.results_title.get_label()})")
     shutil.rmtree(many)
@@ -231,8 +230,9 @@ def historique(win):
     win.h_rows[-1].emit("activated")
     yield Wait(0.2)
     check(win.nav.get_visible_page() is win.results_page, "une analyse passée se rouvre")
-    check(all(r.pending == os.path.lexists(r.path) for r in win.threat_rows),
-          "analyse passée : actions seulement pour les fichiers encore là")
+    when = history.load()[-1]["date"]
+    check(all(r.pending == (os.path.lexists(r.path) and os.lstat(r.path).st_mtime <= when + 1)
+              for r in win.threat_rows), "analyse passée : actions seulement pour les fichiers encore là, inchangés")
     win.nav.pop_to_tag("home")
 
 
@@ -322,6 +322,45 @@ def depot_et_ligne_de_commande(win):
     win._on_drop(None, Gdk.FileList.new_from_list([f]))
     yield Wait(20, until=lambda: win.scan is None)
     check(win.results_title.get_label() == tr("Aucune menace trouvée"), "fichier déposé : analysé, rien trouvé")
+
+
+@step
+def chasse_decembre(win):
+    """Analyse demandée pendant une autre, dossier vide, fichier changé depuis, fermeture pendant la programmée."""
+    win.nav.pop_to_tag("home")
+    a, b, vide = (os.path.join(TMP, x) for x in ("file-a", "file-b", "vide"))
+    for d in (a, b, vide):
+        os.makedirs(d)
+    for d in (a, b):
+        with open(os.path.join(d, "v"), "wb") as fh:
+            fh.write(samples.EICAR)
+    n = len(history.load())
+    win.start_scan([a])
+    win.start_scan([b])
+    yield Wait(20, until=lambda: win.scan is None)
+    yield Wait(0.3)
+    check(win.scan is None and win.results_page is win.nav.get_visible_page(), "menaces de la première : restent à l'écran")
+    win.nav.pop()
+    yield Wait(20, until=lambda: len(history.load()) >= n + 2)
+    check([e["targets"] for e in history.load()[:2]] == [[b], [a]], "analyse demandée pendant une autre : faite après")
+    old = dict(history.last(), date=time.time() - 3600)
+    win.show_entry(old)
+    check(not win.threat_rows[0].pending, "fichier changé depuis l'analyse : pas de bouton « Supprimer »")
+    win.nav.pop_to_tag("home")
+    win.start_scan([vide])
+    yield Wait(20, until=lambda: win.scan is None)
+    check(win.results_title.get_label() == tr("Rien n'a été analysé"), f"dossier vide ({win.results_title.get_label()})")
+    win.refresh_home()
+    check(tr("aucune menace") not in win.last_row.get_subtitle(), "accueil : pas « aucune menace » sans rien lire")
+    # fenêtre fermée pendant l'analyse programmée
+    settings["schedule_action"] = "notify"
+    second = uiw.MainWindow(app)
+    second.start_scan([a], scheduled=True)
+    second.close()
+    yield Wait(20, until=lambda: history.last()["targets"] == [a])
+    e = history.last()
+    check(e["targets"] == [a] and e["scheduled"] and e["state"] == "done" and app.background_scan is None,
+          "fenêtre fermée : l'analyse programmée va jusqu'au bout")
 
 
 @step

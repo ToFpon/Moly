@@ -28,7 +28,12 @@ from . import clam
 
 SMALL_LIMIT = "20M"
 BIG_LIMIT = "2047M"
-HIDDEN_RE = r"/\.[^/]*$"
+BIG_BYTES = 2047 * 1024 * 1024
+
+
+def _regex(path: str) -> str:
+    """Chemin pris à la lettre dans une expression de clamscan (POSIX étendue)."""
+    return re.sub(r"([][.(){}*+?^$|\\])", r"\\\1", path)
 
 
 @dataclass
@@ -40,14 +45,31 @@ class Options:
     recursive: bool = True
 
 
-def arguments(opts: Options) -> list[str]:
+def _quarantine_dir() -> str:
+    from .quarantine import root
+    return os.path.abspath(root())
+
+
+def _inside(path: str, folder: str) -> bool:
+    return path == folder or path.startswith(folder.rstrip("/") + "/")
+
+
+def arguments(opts: Options, targets: list = ()) -> list[str]:
     args = ["--stdout", "--no-summary",
             "--detect-pua=" + ("yes" if opts.pua else "no"),
             "--heuristic-alerts=" + ("yes" if opts.heuristic else "no")]
     limit = BIG_LIMIT if opts.big else SMALL_LIMIT
     args += ["--max-filesize=" + limit, "--max-scansize=" + limit]
     if not opts.hidden:
-        args += ["--exclude=" + HIDDEN_RE, "--exclude-dir=" + HIDDEN_RE]
+        # seulement SOUS les dossiers demandés : ~/.config choisi exprès était écarté lui-même, et l'analyse annonçait
+        # « Aucune menace trouvée » sans avoir rien lu
+        for t in targets:
+            if os.path.isdir(t):
+                hidden = "^" + _regex(t.rstrip("/")) + r"/(.*/)?\.[^/]*$"
+                args += ["--exclude=" + hidden, "--exclude-dir=" + hidden]
+    q = _quarantine_dir()
+    if any(_inside(q, t) and not _inside(t, q) for t in targets):
+        args.append("--exclude-dir=^" + _regex(q) + "$")      # sans aucun droit : « non lus » à chaque analyse
     if opts.recursive:
         args.append("-r")
     db = clam.extra_database()
@@ -77,6 +99,7 @@ class Result:
 def count_files(targets: list, opts: Options, stop: Optional[threading.Event] = None) -> int:
     """Nombre de fichiers que clamscan va lire (mêmes règles), pour la barre d'avancement."""
     n = 0
+    q = _quarantine_dir()
     for t in targets:
         if os.path.isfile(t) or not os.path.isdir(t):
             n += 1
@@ -84,6 +107,8 @@ def count_files(targets: list, opts: Options, stop: Optional[threading.Event] = 
         for root, dirs, files in os.walk(t):
             if stop is not None and stop.is_set():
                 return n
+            if os.path.dirname(q) == root:
+                dirs[:] = [d for d in dirs if d != os.path.basename(q)]
             if not opts.hidden:
                 dirs[:] = [d for d in dirs if not d.startswith(".")]
                 files = [f for f in files if not f.startswith(".")]
@@ -93,7 +118,14 @@ def count_files(targets: list, opts: Options, stop: Optional[threading.Event] = 
     return n
 
 
-_LINE = re.compile(r"^(.*): (.*)$")
+def _too_big(path: str) -> bool:
+    try:
+        return os.stat(path).st_size > BIG_BYTES
+    except OSError:
+        return False
+
+
+_LINE = re.compile(r"^(.*): (.*)$", re.S)
 
 
 def parse_line(line: str) -> tuple[str, str, str]:
@@ -114,9 +146,21 @@ def parse_line(line: str) -> tuple[str, str, str]:
         return "error", path, msg[:-6]
     if msg in ("Excluded", "Symbolic link", "Empty file", "Ignored"):
         return "skip", path, msg
-    if msg in ("No such file or directory", "Permission denied", "Access denied"):
-        return "error", path, msg
+    if msg in ("No such file or directory", "Permission denied", "Access denied") or msg.startswith("Can't "):
+        return "error", path, msg             # « Can't open directory. » : un dossier entier non lu
     return "other", path, msg
+
+
+def resolve_line(line: str, before: list) -> tuple[str, str, str]:
+    """parse_line, avec les noms qui contiennent un retour à la ligne (coupés par clamscan sur plusieurs lignes) :
+    si les lignes d'avant + celle-ci forment un fichier qui existe, c'est lui. Sinon un nom piégé (dossier « a\\n »
+    contenant « home/moi/lettre.odt ») faisait passer un AUTRE fichier pour la menace : mis en quarantaine à sa place."""
+    for k in range(1, len(before) + 1):
+        if before[-k].startswith("/"):
+            joined = parse_line("\n".join(before[-k:] + [line]))
+            if joined[0] != "other" and os.path.lexists(joined[1]):
+                return joined
+    return parse_line(line)
 
 
 class Scan:
@@ -183,7 +227,7 @@ class Scan:
             r.state, r.message = "failed", "noclamscan"
             self._finish()
             return
-        cmd = [exe, *arguments(self.opts), "--", *self.targets]
+        cmd = [exe, *arguments(self.opts, self.targets), "--", *self.targets]
         try:
             self._proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                           stdin=subprocess.DEVNULL, start_new_session=True,
@@ -192,16 +236,20 @@ class Scan:
             r.state, r.message = "failed", str(e)
             self._finish()
             return
+        if self._stop.is_set():
+            self.cancel()               # « Arrêter » juste avant le lancement : l'analyse allait jusqu'au bout
         errs: list = []
         t = threading.Thread(target=lambda: errs.append(self._proc.stderr.read()), daemon=True)
         t.start()                       # stderr lu à part : plein, il bloquerait clamscan
+        before: list = []
         for raw in self._proc.stdout:
             line = raw.decode("utf-8", "surrogateescape").rstrip("\n")
-            if not line:
-                continue
-            kind, path, detail = parse_line(line)
-            if kind == "other":
-                continue
+            kind, path, detail = resolve_line(line, before)
+            before = before[-3:] + [line]
+            if kind == "other" or kind != "error" and not path.startswith("/"):
+                if not (path.startswith("/") and os.path.lexists(path)):
+                    continue
+                kind = "error"          # message inconnu sur un vrai fichier : jamais passé sous silence
             self.loading = False
             self.current = path
             if kind == "found":
@@ -211,6 +259,8 @@ class Scan:
                 if self.on_threat:
                     self.on_threat(self, th)
             elif kind == "ok" or (kind == "skip" and detail != "Excluded"):
+                if kind == "ok" and self.opts.big and _too_big(path):
+                    r.errors.append((path, "toobig"))        # clamscan répond « OK » sans l'avoir lu
                 r.scanned += 1           # « Excluded » : pas compté par count_files non plus
             elif kind == "error":
                 r.errors.append((path, detail))
@@ -230,7 +280,7 @@ class Scan:
                     and "database" in stderr.lower():
                 r.message = "nodb"            # base jamais téléchargée (freshclam pas encore passé)
             else:
-                r.message = _clam_error(stderr) or f"clamscan {code}"
+                r.message = _clam_error(stderr) or (": ".join(r.errors[0]) if r.errors else f"clamscan {code}")
         self._finish()
 
     def _finish(self):

@@ -73,8 +73,24 @@ def row_title(row: Adw.PreferencesRow, text: str):
     row.set_title(shown(text))
 
 
+def _mtime(path: str) -> float:
+    try:
+        return os.lstat(path).st_mtime
+    except OSError:
+        return 0.0
+
+
+def entry_text(entry: dict) -> str:
+    """« 2 menaces », « échec », « arrêtée », « aucune menace »…"""
+    n = len(entry.get("threats") or [])
+    if n:
+        return ntr("{n} menace", "{n} menaces", n).format(n=n)
+    return {"failed": tr("échec"), "cancelled": tr("arrêtée")}.get(
+        entry.get("state"), tr("aucune menace") if entry.get("scanned") else tr("rien n'a été analysé"))
+
+
 class ThreatRow(Adw.ActionRow):
-    def __init__(self, window: "MainWindow", path: str, name: str):
+    def __init__(self, window: "MainWindow", path: str, name: str, date: float = 0):
         super().__init__()
         self.window, self.path, self.threat = window, path, name
         row_title(self, os.path.basename(path))
@@ -94,6 +110,9 @@ class ThreatRow(Adw.ActionRow):
         self.add_suffix(self.delete_btn)
         if not os.path.lexists(path):
             self.done(tr("Plus là"))
+        elif date and _mtime(path) > date + 1:
+            # rouvert depuis l'historique : ce n'est plus le fichier reconnu, pas de bouton pour le supprimer
+            self.done(tr("Modifié depuis"))
 
     def done(self, text: str):
         self.state.set_label(text)
@@ -143,6 +162,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.connect("close-request", self._on_close)
         self.scan: Optional[Scan] = None
         self.scan_scheduled = False
+        self._next: list = []             # analyses demandées pendant une autre : (chemins, programmée)
         self._updating = False
         self.toast_overlay = Adw.ToastOverlay()
         self.nav = Adw.NavigationView()
@@ -154,6 +174,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._build_quarantine_page()
         self._build_history_page()
         self.nav.add(self.home_page)
+        self.nav.connect("popped", lambda *_: GLib.idle_add(self._start_next))
         drop = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
         drop.connect("drop", self._on_drop)
         self.add_controller(drop)
@@ -218,7 +239,9 @@ class MainWindow(Adw.ApplicationWindow):
                  lambda: self.start_scan([os.path.expanduser("~")])),
                 (tr("Les téléchargements"), "", "folder-download-symbolic",
                  lambda: self.start_scan([self._downloads()]))):
-            row = Adw.ActionRow(title=title, subtitle=sub, activatable=True)
+            row = Adw.ActionRow(title=title, activatable=True)
+            row.set_use_markup(False)
+            row.set_subtitle(shown(sub))
             row.add_prefix(Gtk.Image(icon_name=icon))
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             row.connect("activated", lambda *_a, cb=cb: cb())
@@ -237,6 +260,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.last_row.connect("activated", lambda *_: self.show_entry(history.last()))
         self.info_group.add(self.last_row)
         self.schedule_row = Adw.ActionRow(title=tr("Analyse programmée"), activatable=True)
+        self.schedule_row.set_use_markup(False)             # dossier « Tom & Léa » : sous-titre vide
         self.schedule_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
         self.schedule_row.connect("activated", lambda *_: self._open_prefs("schedule"))
         self.info_group.add(self.schedule_row)
@@ -312,14 +336,12 @@ class MainWindow(Adw.ApplicationWindow):
         last = history.last()
         self.last_row.set_visible(last is not None)
         if last:
-            n = len(last.get("threats") or [])
-            what = (ntr("{n} menace", "{n} menaces", n).format(n=n) if n else tr("aucune menace"))
-            self.last_row.set_subtitle(shown(f"{when(last.get('date', 0))} · {what}"))
+            self.last_row.set_subtitle(shown(f"{when(last.get('date', 0))} · {entry_text(last)}"))
         on = features.enabled("schedule") and not features.blocked("schedule")
         self.schedule_row.set_visible(on)
         if on:
-            self.schedule_row.set_subtitle(schedule_text() + " · " +
-                                           ", ".join(place_name(p) for p in self._schedule_folders()))
+            self.schedule_row.set_subtitle(shown(schedule_text() + " · " +
+                                                 ", ".join(place_name(p) for p in self._schedule_folders())))
         self.info_group.set_visible(self.last_row.get_visible() or on or self.updates_row.get_visible())
         self.refresh_quarantine_button()
 
@@ -424,8 +446,19 @@ class MainWindow(Adw.ApplicationWindow):
         self.scan_page = self._page(tr("Analyse"), "scan", self._scrolled(box))
         self.scan_page.set_can_pop(False)
 
+    def _start_next(self):
+        """Analyse mise en attente : lancée quand les menaces de la précédente ne sont plus à l'écran."""
+        if self._next and self.scan is None and not (
+                self.nav.get_visible_page() is self.results_page and any(r.pending for r in self.threat_rows)):
+            self.start_scan(*self._next.pop(0))
+        return False
+
     def start_scan(self, paths: list, scheduled: bool = False):
         if self.scan is not None:
+            # « Analyser avec Moly » ou l'analyse programmée pendant une autre : elle était perdue sans un mot
+            if (paths, scheduled) not in self._next:
+                self._next.append((paths, scheduled))
+            toast(self, tr("Une analyse est en cours : celle-ci suivra"))
             return
         from ..app import scan_options
         self.scan_scheduled = scheduled
@@ -482,6 +515,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.show_entry(entry, result=s.result)
         self.scan_page.set_can_pop(False)
         self.refresh_home()
+        self._start_next()
         return False
 
     # ------------------------------------------------------------------ résultats
@@ -529,6 +563,8 @@ class MainWindow(Adw.ApplicationWindow):
             title = ntr("{n} menace trouvée", "{n} menaces trouvées", n).format(n=n)
         elif state == "cancelled":
             icon, title, cls = "process-stop-symbolic", tr("Analyse arrêtée"), "warning"
+        elif not entry.get("scanned"):
+            icon, title, cls = "dialog-warning-symbolic", tr("Rien n'a été analysé"), "warning"
         else:
             icon, title, cls = "moly-shield-symbolic", tr("Aucune menace trouvée"), "success"
         self.results_icon.set_from_icon_name(icon)
@@ -546,7 +582,7 @@ class MainWindow(Adw.ApplicationWindow):
             desc.append(failure_text(entry["message"]))
         self.results_desc.set_label(shown(" · ".join(desc)))
         for t in threats:
-            row = ThreatRow(self, t.get("path", ""), t.get("name", ""))
+            row = ThreatRow(self, t.get("path", ""), t.get("name", ""), entry.get("date", 0))
             self.threats_group.add(row)
             self.threat_rows.append(row)
         self.threats_group.set_visible(bool(threats))
@@ -566,8 +602,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.errors_row.set_expanded(False)
         shown_errors = errors[:history.ERRORS_KEPT]
         for path, msg in shown_errors:
-            r = Adw.ActionRow(subtitle=shown(msg))
+            if msg == "toobig":
+                msg = tr("Plus de 2 Go : ClamAV ne sait pas lire un fichier aussi gros")
+            r = Adw.ActionRow()
             row_title(r, path)
+            r.set_subtitle(shown(msg))
             self.errors_row.add_row(r)
             self._error_rows.append(r)
         if count > len(shown_errors) and shown_errors:
@@ -615,9 +654,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.q_rows = []
         items = quarantine.items()
         for item in items:
-            row = Adw.ActionRow(subtitle=shown(f"{item.threat}\n{place_name(os.path.dirname(item.original))} · {when(item.date)}"),
-                                subtitle_lines=3)
+            row = Adw.ActionRow(subtitle_lines=3)
             row_title(row, item.name)
+            row.set_subtitle(shown(f"{item.threat}\n{place_name(os.path.dirname(item.original))} · {when(item.date)}"))
             restore = Gtk.Button(label=tr("Remettre"), valign=Gtk.Align.CENTER, css_classes=["pill", "moly-small-pill"],
                                  tooltip_text=tr("Remettre le fichier à sa place d'origine"))
             restore.connect("clicked", lambda *_a, it=item: self._ask_restore(it))
@@ -690,12 +729,10 @@ class MainWindow(Adw.ApplicationWindow):
         entries = history.load()
         for e in entries[:100]:
             n = len(e.get("threats") or [])
-            row = Adw.ActionRow(activatable=True, subtitle=shown(", ".join(place_name(t) for t in e.get("targets", []))))
+            row = Adw.ActionRow(activatable=True)
             row_title(row, when(e.get("date", 0)) + (" · " + tr("programmée") if e.get("scheduled") else ""))
-            badge = Gtk.Label(label=(ntr("{n} menace", "{n} menaces", n).format(n=n) if n
-                                     else tr("arrêtée") if e.get("state") == "cancelled"
-                                     else tr("échec") if e.get("state") == "failed" else tr("rien")),
-                              css_classes=["error"] if n else ["dim-label"])
+            row.set_subtitle(shown(", ".join(place_name(t) for t in e.get("targets", []))))
+            badge = Gtk.Label(label=entry_text(e), css_classes=["error"] if n else ["dim-label"])
             row.add_suffix(badge)
             row.connect("activated", lambda *_a, e=e: self.show_entry(e))
             self.h_group.add(row)
@@ -706,8 +743,14 @@ class MainWindow(Adw.ApplicationWindow):
 
     # ------------------------------------------------------------------
     def _on_close(self, *_):
-        if self.scan is not None:
-            self.scan.cancel()
+        s, self.scan = self.scan, None
+        if s is not None and self.scan_scheduled:
+            self.app.adopt_scan(s)              # l'analyse de la semaine continue sans fenêtre
+        elif s is not None:
+            s.cancel()
+            if s.result.threats:                # menaces déjà trouvées : retrouvées dans l'historique
+                s.wait(3)
+                history.add(s.result)
         if not self.is_maximized():
             w, h = self.get_default_size()
             settings.data["window_width"], settings.data["window_height"] = w, h
