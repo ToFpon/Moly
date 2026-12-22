@@ -1,3 +1,18 @@
+moly (0.2.3~noble1) noble; urgency=medium
+
+  * Dossier caché choisi exprès, dossier sans droits, fichier de plus de
+    2 Go : ce qui n'a pas été analysé est signalé (Moly pouvait annoncer
+    « Aucune menace trouvée »).
+  * Quarantaine : un nom de fichier piégé ne peut plus y envoyer un
+    autre fichier ; disque plein, aucun fichier perdu.
+  * Une analyse demandée pendant une autre attend son tour au lieu
+    d'être perdue.
+  * Fermer la fenêtre n'arrête plus l'analyse programmée.
+  * Une analyse échouée ou arrêtée n'est plus résumée par « aucune
+    menace ».
+
+ -- Tof <nourpon@gmail.com>  Tue, 22 Dec 2026 06:54:17 +0000
+
 moly (0.2.2~noble1) noble; urgency=medium
 
   * Allemand : l'onglet des mises à jour s'appelle « Updates » (le mot

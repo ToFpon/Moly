@@ -2,5 +2,5 @@
 
 APP_ID = "io.github.moly.Moly"
 APP_NAME = "Moly"
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 __version__ = VERSION
